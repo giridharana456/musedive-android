@@ -77,6 +77,21 @@ internal fun ManualPairing(onBack: () -> Unit) {
         Key(fill = Signal.hero, onClick = { picker.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "*/*")) }) {
             Text(stringResource(R.string.pair_import))
         }
+        Key(modifier = Modifier.padding(top = 8.dp), onClick = {
+            val pasted = PairingImport.readClipboardText(context)
+            if (pasted == null) {
+                message = resources.getString(R.string.pair_paste_empty)
+                return@Key
+            }
+            message = resources.getString(R.string.pair_checking)
+            scope.launch {
+                val result = PairingImport.importText(context, pasted)
+                message = resources.getString(importText(result), (result as? PairingImport.Result.Paired)?.vmName ?: "")
+                imported = null
+            }
+        }) {
+            Text(stringResource(R.string.pair_paste_code))
+        }
         message?.let { Text(it, Modifier.padding(top = 12.dp)) }
         imported?.let { uri ->
             Text(stringResource(R.string.pair_delete_prompt))

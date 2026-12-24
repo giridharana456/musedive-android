@@ -162,5 +162,8 @@
     <string name="qr_link">Enter your SDK token in Muse Pair on your computer. In Muse, open Settings → Devices and add the device shown by Muse Pair.</string>
     <string name="qr_private">Scan only the code on your own computer. It contains account credentials. Do not share it or take a screenshot.</string>
     <string name="qr_scan">Scan QR code</string>
-    <string name="qr_error">Scanner unavailable. Check Google Play services and your connection, or go back and choose USB, Bluetooth or a file.</string>
+    <string name="qr_open_gms">Open Google Play services settings</string>
+    <string name="pair_paste_code">Paste pairing code</string>
+    <string name="pair_paste_empty">Copy the pairing JSON code first (for example using another QR scanner), then tap again.</string>
+    <string name="qr_error">Scanner unavailable. Make sure Google Play services has Camera permission and internet, or use Paste pairing code or Choose pairing file below.</string>
 </resources>
