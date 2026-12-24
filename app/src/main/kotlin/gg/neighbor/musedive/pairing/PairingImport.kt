@@ -40,6 +40,21 @@ object PairingImport {
         return importBytes(context, bytes)
     }
 
+    fun readClipboardText(context: Context): String? = try {
+        val clip = context.getSystemService(android.content.ClipboardManager::class.java)?.primaryClip
+        clip?.takeIf { it.itemCount == 1 }?.getItemAt(0)?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+    } catch (_: SecurityException) {
+        null
+    }
+
+    suspend fun importText(context: Context, text: CharSequence?, newOnly: Boolean = false): Result {
+        val trimmed = text?.toString()?.trim().orEmpty()
+        if (trimmed.isEmpty()) return Result.Unreadable
+        // Reject obviously huge strings before encoding to UTF-8.
+        if (trimmed.length > PairingFile.MAX_BYTES) return Result.Rejected(PairingFile.Reason.TOO_LARGE)
+        return importBytes(context, trimmed.toByteArray(Charsets.UTF_8), newOnly = newOnly)
+    }
+
     suspend fun importBytes(context: Context, bytes: ByteArray, newOnly: Boolean = false): Result {
         val record = when (val parsed = PairingFile.parse(bytes)) {
             is PairingFile.Result.Ok -> parsed.record

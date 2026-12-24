@@ -5,7 +5,10 @@ package gg.neighbor.musedive.ui
 
 import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -86,9 +89,25 @@ private fun ScanPairing(busy: Boolean, setBusy: (Boolean) -> Unit, onBack: () ->
     val scope = rememberCoroutineScope()
     val paired by context.museDive.pairing.paired.collectAsState()
     var message by remember { mutableStateOf<String?>(null) }
+    var scannerFailed by remember { mutableStateOf(false) }
     val failure = stringResource(R.string.qr_error)
+    val pasteEmpty = stringResource(R.string.pair_paste_empty)
+    val checking = stringResource(R.string.pair_checking)
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        setBusy(true)
+        message = checking
+        scope.launch {
+            try {
+                val result = PairingImport.import(context, uri)
+                message = context.getString(importText(result), (result as? PairingImport.Result.Paired)?.vmName ?: "")
+            } finally {
+                setBusy(false)
+            }
+        }
+    }
     Text(stringResource(R.string.qr_private))
-    message?.let { Text(it) }
+    message?.let { Text(it, Modifier.padding(top = Space.m)) }
     if (paired && !busy) {
         if (message == null) Text(stringResource(R.string.mac_existing))
         PairKey(stringResource(R.string.next), onBack, fill = Signal.hero)
@@ -96,6 +115,7 @@ private fun ScanPairing(busy: Boolean, setBusy: (Boolean) -> Unit, onBack: () ->
     }
     PairKey(stringResource(R.string.qr_scan), {
         setBusy(true)
+        scannerFailed = false
         message = null
         try {
             val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
@@ -105,6 +125,7 @@ private fun ScanPairing(busy: Boolean, setBusy: (Boolean) -> Unit, onBack: () ->
                         if (task.isCanceled) return@launch
                         val raw = if (task.isSuccessful) task.result.rawValue else null
                         if (raw == null) {
+                            scannerFailed = true
                             message = failure
                             return@launch
                         }
@@ -116,10 +137,40 @@ private fun ScanPairing(busy: Boolean, setBusy: (Boolean) -> Unit, onBack: () ->
                 }
             }
         } catch (_: Exception) {
+            scannerFailed = true
             message = failure
             setBusy(false)
         }
     }, enabled = !busy, fill = Signal.hero)
+    if (scannerFailed && !busy) {
+        PairKey(stringResource(R.string.qr_open_gms), {
+            runCatching {
+                context.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", "com.google.android.gms", null)),
+                )
+            }
+        })
+    }
+    PairKey(stringResource(R.string.pair_paste_code), {
+        val pasted = PairingImport.readClipboardText(context)
+        if (pasted == null) {
+            message = pasteEmpty
+            return@PairKey
+        }
+        setBusy(true)
+        message = checking
+        scope.launch {
+            try {
+                val result = PairingImport.importText(context, pasted, newOnly = true)
+                message = context.getString(importText(result), (result as? PairingImport.Result.Paired)?.vmName ?: "")
+            } finally {
+                setBusy(false)
+            }
+        }
+    }, enabled = !busy)
+    PairKey(stringResource(R.string.pair_import), {
+        picker.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "*/*"))
+    }, enabled = !busy)
 }
 
 @Composable
