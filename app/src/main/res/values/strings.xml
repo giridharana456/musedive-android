@@ -204,4 +204,8 @@
     <string name="shortcut_talk_long">Talk to Muse</string>
     <string name="shortcut_pair">Pair</string>
     <string name="shortcut_pair_long">Pair with Muse</string>
+    <string name="home_replay">Read again</string>
+    <string name="home_stop_voice">Stop voice</string>
+    <string name="details_captions">Captions</string>
+    <string name="details_captions_body">Show what Muse heard and said on the home screen</string>
 </resources>

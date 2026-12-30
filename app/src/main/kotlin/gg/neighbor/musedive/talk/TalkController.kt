@@ -45,6 +45,22 @@ class TalkController(
         .build()
     private val turns = AtomicInteger(0)
     private var turn: Job? = null
+    private var lastReply: String? = null
+
+    init {
+        scope.launch { speaker.speaking.collect { status.speaking.value = it } }
+    }
+
+    /** Read the last reply aloud again. */
+    fun replay() {
+        val text = lastReply ?: return
+        scope.launch { speaker.speak(text) }
+    }
+
+    /** Stop reading aloud only; Muse keeps working. */
+    fun stopSpeech() {
+        speaker.stop()
+    }
 
     fun press() {
         when (TalkPress.action(status.talk.value)) {
@@ -98,6 +114,7 @@ class TalkController(
             },
             onReply = { text ->
                 status.reply.value = text
+                lastReply = text
                 onReply(text)
                 if (turns.get() == id) status.talk.value = TalkPhase.ANSWERING
                 scope.launch { speaker.speak(text) }

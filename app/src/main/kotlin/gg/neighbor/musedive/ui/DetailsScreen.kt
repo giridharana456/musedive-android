@@ -96,6 +96,8 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
                         }
                     }
                     Toggle(stringResource(R.string.home_pause), policy.paused, app.prefs::setPaused)
+                    val captions by app.prefs.captions.collectAsState()
+                    Toggle(stringResource(R.string.details_captions), captions, app.prefs::setCaptions)
                 }
                 SectionHeading("03", stringResource(R.string.details_setup))
                 Module {

@@ -37,6 +37,15 @@ class AppPrefs(context: Context) {
         resident.value = value
     }
 
+    private val captionsOn = MutableStateFlow(prefs.getBoolean(CAPTIONS, true))
+    /** Show what Muse said as captions under the display. */
+    val captions: StateFlow<Boolean> = captionsOn.asStateFlow()
+
+    fun setCaptions(value: Boolean) {
+        prefs.edit().putBoolean(CAPTIONS, value).apply()
+        captionsOn.value = value
+    }
+
     private val _policy = MutableStateFlow(
         OwnerPolicy(prefs.getBoolean(PAUSED, false), prefs.getStringSet(BLOCKED, emptySet()).orEmpty().toSet()),
     )
@@ -67,6 +76,7 @@ class AppPrefs(context: Context) {
     }
 
     private companion object {
+        const val CAPTIONS = "captions"
         const val PAUSED = "paused"
         const val BLOCKED = "blocked_packages"
         const val AGREED = "disclosure_agreed"

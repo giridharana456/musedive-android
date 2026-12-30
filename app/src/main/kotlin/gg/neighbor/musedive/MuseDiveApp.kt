@@ -42,6 +42,8 @@ class AppStatus {
     val reply = MutableStateFlow("")
     /** Muse is acting on the phone: from its first command of a job until the finished notice. */
     val working = MutableStateFlow(false)
+    /** Text-to-speech is reading Muse's reply aloud. */
+    val speaking = MutableStateFlow(false)
     /** A finished notice shown inside the app while it is in front, instead of a notification. */
     val banner = MutableStateFlow<Finish?>(null)
     val appInFront = MutableStateFlow(false)

@@ -48,8 +48,13 @@ fun HomeScreen(setup: SetupState, onDetails: () -> Unit, onSetup: () -> Unit, on
     val resident by app.prefs.showAvatar.collectAsState()
     val heard by app.status.heard.collectAsState()
     val reply by app.status.reply.collectAsState()
+    val captions by app.prefs.captions.collectAsState()
+    val speaking by app.status.speaking.collectAsState()
     HomePanel(home, banner, { app.status.banner.value = null }, onDetails, resident = resident,
-        quit = { MuseLinkService.quit(context) }, toggle = { app.prefs.setAvatar(!resident) }, transcript = listOf(heard, reply).filter { it.isNotBlank() }.joinToString("\n"),
+        speaking = speaking, replay = { MuseLinkService.instance?.talk?.replay() },
+        stopSpeech = { MuseLinkService.instance?.talk?.stopSpeech() },
+        quit = { MuseLinkService.quit(context) }, toggle = { app.prefs.setAvatar(!resident) },
+        transcript = if (captions) listOf(heard, reply).filter { it.isNotBlank() }.joinToString("\n") else "",
         press = {
         when (home.primary) {
             Primary.TALK, Primary.SEND -> TalkTrigger.press(context)
@@ -65,6 +70,7 @@ fun HomeScreen(setup: SetupState, onDetails: () -> Unit, onSetup: () -> Unit, on
 @Composable
 internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, details: () -> Unit, press: () -> Unit,
     resident: Boolean = true, toggle: () -> Unit = {}, transcript: String = "", quit: () -> Unit = {},
+    speaking: Boolean = false, replay: () -> Unit = {}, stopSpeech: () -> Unit = {},
 ) {
     val waiting = home.primary == Primary.TALK && !home.talking
     val palette = LocalPalette.current
@@ -92,6 +98,11 @@ internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, de
                         style = MuseType.phase, textAlign = TextAlign.Start)
                     if (transcript.isNotEmpty()) Text(transcript, Modifier.fillMaxWidth().padding(bottom = Space.l),
                         style = MuseType.mono, color = ink)
+                    if (transcript.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(bottom = Space.l),
+                        horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                        Key(stringResource(R.string.home_replay), replay, enabled = !speaking)
+                        if (speaking) Key(stringResource(R.string.home_stop_voice), stopSpeech, fill = Signal.stop)
+                    }
                     androidx.compose.material3.HorizontalDivider(color = ink.copy(alpha = .18f))
                     Row(Modifier.fillMaxWidth().padding(vertical = Space.m),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {

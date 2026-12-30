@@ -204,4 +204,8 @@
     <string name="shortcut_talk_long">Muse に話しかける</string>
     <string name="shortcut_pair">ペアリング</string>
     <string name="shortcut_pair_long">Muse とペアリング</string>
+    <string name="home_replay">もう一度聞く</string>
+    <string name="home_stop_voice">音声を停止</string>
+    <string name="details_captions">キャプション</string>
+    <string name="details_captions_body">ホーム画面に Muse の聞いたこと・答えたことを表示</string>
 </resources>
