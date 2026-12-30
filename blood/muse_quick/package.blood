@@ -1,0 +1,1 @@
+Package { name: "muse_quick", entry: "muse_quick.main" }

@@ -1,0 +1,36 @@
+namespace muse_quick
+
+/// First [maxSentences] sentences of a reply, so a long answer can be read at a glance.
+pub fn brief(text: str, maxSentences: i64) -> str {
+    let trimmed = text.trim().clone()
+    if maxSentences <= 0 { return "" }
+    let out = std.bytes.Bytes.new()
+    let sentences = 0i64
+    let i = 0u64
+    while i < trimmed.len() {
+        let b = trimmed.byte(i)
+        out.push_byte(b)
+        if b == 46 || b == 33 || b == 63 {
+            sentences = sentences + 1
+            if sentences >= maxSentences { break }
+        }
+        i = i + 1
+    }
+    out.to_str() ?? trimmed
+}
+
+test "keeps whole short replies" {
+    assert brief("Hello there.", 2) == "Hello there."
+}
+
+test "cuts after the requested number of sentences" {
+    assert brief("One. Two! Three?", 2) == "One. Two!"
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host } {
+        let a = std.os.args()
+        let input = if a.len() > 0 { a[0].clone() } else { std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()? }
+        std.sys.Stdio.write_out(brief(input, 2))?
+    }
+}
