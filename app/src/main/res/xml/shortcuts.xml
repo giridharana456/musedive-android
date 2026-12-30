@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="talk"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_talk"
+        android:shortcutLongLabel="@string/shortcut_talk_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="gg.neighbor.musedive"
+            android:targetClass="gg.neighbor.musedive.talk.TalkActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="pair"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_pair"
+        android:shortcutLongLabel="@string/shortcut_pair_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="gg.neighbor.musedive"
+            android:targetClass="gg.neighbor.musedive.ui.MainActivity" />
+    </shortcut>
+</shortcuts>

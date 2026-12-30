@@ -196,4 +196,12 @@
     <string name="win_unlock">解除して接続</string>
     <string name="pair_paste_code">ペアリングコードを貼り付け</string>
     <string name="pair_paste_empty">先にペアリング用のJSONコードをコピーしてください（別のQRスキャナーなど）。もう一度タップします。</string>
+    <string name="widget_open">開く</string>
+    <string name="widget_state_on">リンク接続中</string>
+    <string name="widget_state_off">未開始</string>
+    <string name="widget_description">MuseDive — ホーム画面から話しかける／アプリを開く</string>
+    <string name="shortcut_talk">話す</string>
+    <string name="shortcut_talk_long">Muse に話しかける</string>
+    <string name="shortcut_pair">ペアリング</string>
+    <string name="shortcut_pair_long">Muse とペアリング</string>
 </resources>

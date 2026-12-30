@@ -196,4 +196,12 @@
     <string name="win_unlock">Unlock and pair</string>
     <string name="pair_paste_code">Paste pairing code</string>
     <string name="pair_paste_empty">Copy the pairing JSON code first (for example using another QR scanner), then tap again.</string>
+    <string name="widget_open">Open</string>
+    <string name="widget_state_on">Link on</string>
+    <string name="widget_state_off">Not started</string>
+    <string name="widget_description">MuseDive — talk or open the app from the home screen</string>
+    <string name="shortcut_talk">Talk</string>
+    <string name="shortcut_talk_long">Talk to Muse</string>
+    <string name="shortcut_pair">Pair</string>
+    <string name="shortcut_pair_long">Pair with Muse</string>
 </resources>
