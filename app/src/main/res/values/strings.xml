@@ -217,4 +217,5 @@
     <string name="details_avatar_orb">Orb</string>
     <string name="details_avatar_nix">Nix</string>
     <string name="details_avatar_pixel">Pixel</string>
+    <string name="details_avatar_robot">Robot</string>
 </resources>

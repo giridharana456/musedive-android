@@ -103,6 +103,7 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
                     val avatarStyle by app.prefs.avatar.collectAsState()
                     Row(Modifier.fillMaxWidth().padding(vertical = Space.xs), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                         Key(stringResource(R.string.details_avatar_orb), { app.prefs.setAvatarStyle("orb") }, fill = if (avatarStyle == "orb") Signal.hero else null)
+                        Key(stringResource(R.string.details_avatar_robot), { app.prefs.setAvatarStyle("robot") }, fill = if (avatarStyle == "robot") Signal.hero else null)
                         Key(stringResource(R.string.details_avatar_nix), { app.prefs.setAvatarStyle("nix") }, fill = if (avatarStyle == "nix") Signal.hero else null)
                         Key(stringResource(R.string.details_avatar_pixel), { app.prefs.setAvatarStyle("pixel") }, fill = if (avatarStyle == "pixel") Signal.hero else null)
                     }

@@ -66,7 +66,7 @@ class AppPrefs(context: Context) {
     val avatar: StateFlow<String> = avatarOn.asStateFlow()
 
     fun setAvatarStyle(value: String) {
-        val mode = if (value in setOf(AVATAR_ORB, AVATAR_NIX, AVATAR_PIXEL)) value else AVATAR_ORB
+        val mode = if (value in setOf(AVATAR_ORB, AVATAR_ROBOT, AVATAR_NIX, AVATAR_PIXEL)) value else AVATAR_ORB
         prefs.edit().putString(AVATAR, mode).apply()
         avatarOn.value = mode
     }
@@ -104,6 +104,7 @@ class AppPrefs(context: Context) {
         const val CAPTIONS = "captions"
         const val AVATAR = "avatar_style"
         const val AVATAR_ORB = "orb"
+        const val AVATAR_ROBOT = "robot"
         const val AVATAR_NIX = "nix"
         const val AVATAR_PIXEL = "pixel"
         const val THEME = "theme"

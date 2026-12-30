@@ -65,3 +65,11 @@ NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPO
 NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
 DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
 OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.**
+
+
+## Agent Robot Avatar (`res/raw/robot_avatar.gif`)
+
+The bundled home-screen robot avatar GIF is derived (cropped, background keyed out) from
+`assets/demo/agent-robot-avatar-demo.gif` in [ai-calypse/avatar-studio](https://github.com/ai-calypse/avatar-studio),
+Copyright (c) 2026 CX ART Lab and ai-calypse, used under the MIT License.
+The full license text is in `licenses/agent-robot-avatar-LICENSE.txt`.

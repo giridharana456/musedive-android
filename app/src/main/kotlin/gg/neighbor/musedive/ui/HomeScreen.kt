@@ -27,6 +27,7 @@ import gg.neighbor.musedive.ui.nix.AvatarTone
 import gg.neighbor.musedive.ui.nix.NixAvatar
 import gg.neighbor.musedive.ui.orb.MuseOrb
 import gg.neighbor.musedive.ui.orb.OrbMood
+import gg.neighbor.musedive.ui.robot.RobotAvatar
 import gg.neighbor.musedive.link.MuseLinkService
 import gg.neighbor.musedive.museDive
 import gg.neighbor.musedive.talk.TalkTrigger
@@ -108,6 +109,9 @@ internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, de
                                 MuseMode.OFF -> OrbMood.Sleepy
                             }
                             MuseOrb(orbMood, Modifier.padding(top = Space.l).size(side))
+                        }
+                        else if (avatarStyle == "robot") {
+                            RobotAvatar(Modifier.padding(top = Space.l).size(side))
                         }
                         else if (avatarStyle == "nix") {
                             val nixState = when (home.look.mode) {
