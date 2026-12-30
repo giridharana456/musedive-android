@@ -214,4 +214,7 @@
     <string name="home_share">Share</string>
     <string name="home_clear">Clear</string>
     <string name="details_nix_avatar">Nix animated avatar</string>
+    <string name="details_avatar_orb">Orb</string>
+    <string name="details_avatar_nix">Nix</string>
+    <string name="details_avatar_pixel">Pixel</string>
 </resources>

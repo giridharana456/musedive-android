@@ -214,4 +214,7 @@
     <string name="home_share">共有</string>
     <string name="home_clear">クリア</string>
     <string name="details_nix_avatar">Nix アニメーションアバター</string>
+    <string name="details_avatar_orb">オーブ</string>
+    <string name="details_avatar_nix">Nix</string>
+    <string name="details_avatar_pixel">ピクセル</string>
 </resources>

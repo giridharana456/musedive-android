@@ -61,13 +61,14 @@ class AppPrefs(context: Context) {
             prefs.edit().putString(LAST_REPLY, value).apply()
         }
 
-    private val nixAvatarOn = MutableStateFlow(prefs.getBoolean(NIX_AVATAR, true))
-    /** Use the animated Nix avatar (ported from a13n-go) on the home screen. */
-    val nixAvatar: StateFlow<Boolean> = nixAvatarOn.asStateFlow()
+    private val avatarOn = MutableStateFlow(prefs.getString(AVATAR, AVATAR_ORB) ?: AVATAR_ORB)
+    /** Which character the home display shows: "orb" (default), "nix" or "pixel" (native). */
+    val avatar: StateFlow<String> = avatarOn.asStateFlow()
 
-    fun setNixAvatar(value: Boolean) {
-        prefs.edit().putBoolean(NIX_AVATAR, value).apply()
-        nixAvatarOn.value = value
+    fun setAvatarStyle(value: String) {
+        val mode = if (value in setOf(AVATAR_ORB, AVATAR_NIX, AVATAR_PIXEL)) value else AVATAR_ORB
+        prefs.edit().putString(AVATAR, mode).apply()
+        avatarOn.value = mode
     }
 
     private val _policy = MutableStateFlow(
@@ -101,7 +102,10 @@ class AppPrefs(context: Context) {
 
     private companion object {
         const val CAPTIONS = "captions"
-        const val NIX_AVATAR = "nix_avatar"
+        const val AVATAR = "avatar_style"
+        const val AVATAR_ORB = "orb"
+        const val AVATAR_NIX = "nix"
+        const val AVATAR_PIXEL = "pixel"
         const val THEME = "theme"
         const val THEME_PAPER = "paper"
         const val THEME_VIOLET = "violet"

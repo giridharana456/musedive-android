@@ -100,8 +100,12 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
                     Toggle(stringResource(R.string.details_captions), captions, app.prefs::setCaptions)
                     val violet by app.prefs.violet.collectAsState()
                     Toggle(stringResource(R.string.details_violet), violet, app.prefs::setViolet)
-                    val nixAvatar by app.prefs.nixAvatar.collectAsState()
-                    Toggle(stringResource(R.string.details_nix_avatar), nixAvatar, app.prefs::setNixAvatar)
+                    val avatarStyle by app.prefs.avatar.collectAsState()
+                    Row(Modifier.fillMaxWidth().padding(vertical = Space.xs), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                        Key(stringResource(R.string.details_avatar_orb), { app.prefs.setAvatarStyle("orb") }, fill = if (avatarStyle == "orb") Signal.hero else null)
+                        Key(stringResource(R.string.details_avatar_nix), { app.prefs.setAvatarStyle("nix") }, fill = if (avatarStyle == "nix") Signal.hero else null)
+                        Key(stringResource(R.string.details_avatar_pixel), { app.prefs.setAvatarStyle("pixel") }, fill = if (avatarStyle == "pixel") Signal.hero else null)
+                    }
                 }
                 SectionHeading("03", stringResource(R.string.details_setup))
                 Module {

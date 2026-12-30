@@ -25,6 +25,8 @@ import gg.neighbor.musedive.avatar.museAccent
 import gg.neighbor.musedive.ui.nix.AvatarState
 import gg.neighbor.musedive.ui.nix.AvatarTone
 import gg.neighbor.musedive.ui.nix.NixAvatar
+import gg.neighbor.musedive.ui.orb.MuseOrb
+import gg.neighbor.musedive.ui.orb.OrbMood
 import gg.neighbor.musedive.link.MuseLinkService
 import gg.neighbor.musedive.museDive
 import gg.neighbor.musedive.talk.TalkTrigger
@@ -54,8 +56,8 @@ fun HomeScreen(setup: SetupState, onDetails: () -> Unit, onSetup: () -> Unit, on
     val reply by app.status.reply.collectAsState()
     val captions by app.prefs.captions.collectAsState()
     val speaking by app.status.speaking.collectAsState()
-    val nixAvatar by app.prefs.nixAvatar.collectAsState()
-    HomePanel(home, banner, { app.status.banner.value = null }, onDetails, resident = resident, nixAvatar = nixAvatar,
+    val avatarStyle by app.prefs.avatar.collectAsState()
+    HomePanel(home, banner, { app.status.banner.value = null }, onDetails, resident = resident, avatarStyle = avatarStyle,
         speaking = speaking, replay = { MuseLinkService.instance?.talk?.replay() },
         stopSpeech = { MuseLinkService.instance?.talk?.stopSpeech() },
         quit = { MuseLinkService.quit(context) }, toggle = { app.prefs.setAvatar(!resident) },
@@ -75,7 +77,7 @@ fun HomeScreen(setup: SetupState, onDetails: () -> Unit, onSetup: () -> Unit, on
 @Composable
 internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, details: () -> Unit, press: () -> Unit,
     resident: Boolean = true, toggle: () -> Unit = {}, transcript: String = "", quit: () -> Unit = {},
-    speaking: Boolean = false, replay: () -> Unit = {}, stopSpeech: () -> Unit = {}, nixAvatar: Boolean = true,
+    speaking: Boolean = false, replay: () -> Unit = {}, stopSpeech: () -> Unit = {}, avatarStyle: String = "orb",
 ) {
     val context = LocalContext.current
     val waiting = home.primary == Primary.TALK && !home.talking
@@ -95,7 +97,19 @@ internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, de
                 Column(Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                     Spacer(Modifier.height(Space.l))
                     DisplayPanel(Modifier.fillMaxWidth(), press.takeIf { home.primary == Primary.TALK || home.primary == Primary.SEND }, label) {
-                        if (nixAvatar) {
+                        if (avatarStyle == "orb") {
+                            val orbMood = when (home.look.mode) {
+                                MuseMode.IDLE -> OrbMood.Calm
+                                MuseMode.BOOT -> OrbMood.Sleepy
+                                MuseMode.LISTENING -> OrbMood.Listening
+                                MuseMode.THINKING -> if (home.look.working) OrbMood.Excited else OrbMood.Thinking
+                                MuseMode.SPEAKING -> OrbMood.Speaking
+                                MuseMode.ERROR -> OrbMood.Error
+                                MuseMode.OFF -> OrbMood.Sleepy
+                            }
+                            MuseOrb(orbMood, Modifier.padding(top = Space.l).size(side))
+                        }
+                        else if (avatarStyle == "nix") {
                             val nixState = when (home.look.mode) {
                                 MuseMode.IDLE -> AvatarState.Idle
                                 MuseMode.BOOT -> AvatarState.Thinking
