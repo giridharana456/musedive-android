@@ -26,6 +26,8 @@ Requirements: JDK 17 or newer (`JAVA_HOME` set, or `java` on `PATH`), Android SD
 The APK is `app/build/outputs/apk/debug/app-debug.apk`. The wrapper downloads its pinned Gradle version; dependency
 versions are pinned in `gradle/libs.versions.toml`.
 
+Release builds run `:app:verifyReleasePairing` automatically. Run `./gradlew :app:assembleRelease` to build the APK and inspect the shipped DEX with Android SDK Build Tools. The gate rejects missing camera, QR, registration and protected file entry points after R8.
+
 ## Install
 
 For the signed build, download the APK from Releases, compare its SHA-256 against the release checksum, then open the APK on your phone. The following debug instructions are for developers.
@@ -64,11 +66,16 @@ New voice requests share one dedicated Muse side chat on this installation. Rest
 
 ## Pair with Muse
 
-### Muse Pair QR (0.1.2+)
+### Muse Pair QR
 
-1. Choose Mac or Windows in MuseDive. On your computer open Muse Pair for [Mac](https://museearth.ai/download/muse-pair) or [Windows](https://museearth.ai/download/muse-pair-windows) with Bluetooth enabled.
-2. Enter your [SDK token](https://gadgets.muse.ai/settings/sdk-tokens) in Muse Pair. In Muse → Settings → Devices, add the device shown by Muse Pair.
-3. Scan the private code in MuseDive with Google Play services. Never share or capture it. Android hardware verification is pending.
+1. Choose **Mac** or **Windows** in MuseDive. On your computer, download Muse Pair for [Mac](https://museearth.ai/download/muse-pair) (`Muse-Pair-macOS.dmg`) or [Windows](https://museearth.ai/download/muse-pair-windows) (`Muse-Pair-Windows.zip`), turn Bluetooth on, open Muse Pair, and choose **MuseDive**.
+2. Enter your [SDK token](https://gadgets.muse.ai/settings/sdk-tokens) (`mgst_…`) in Muse Pair (a token link is also shown in Muse Pair). In Muse → Settings → Devices, add the device shown by Muse Pair to display the mobile QR code.
+3. Tap **Scan QR code** in MuseDive, allow camera access and fit the whole code in view. Tap to focus or pinch to zoom. Never share or capture the private code.
+4. The built-in reader in this source tree works offline without Google Play services. Camera frames stay on the phone and are never saved. Muse registration needs internet access. Leave the code open and scan again when connected. If permission prompts stop, open Settings → Apps → MuseDive → Permissions → Camera.
+
+Android 0.1.2 uses the old scanner. The Windows Muse Pair 1.0.1 desktop UI only displays a QR code. Direct Bluetooth requires Muse on a second device and is unverified. Muse may filter out this phone by name.
+
+**Without a camera on Windows.** This requires the **Encrypted file** button on both devices. In Muse Pair on Windows, choose **Encrypted file (Android)** on the QR screen. Save a new file to a private local folder. Copy only the `.musedive` file to this phone using USB file transfer. Leave USB debugging off. On Android, choose **Encrypted file** in step 3 of Windows pairing, select the file and type the eight groups from the PC. Keep the PC window open until connected. Never send anyone the file or code. Delete both copies after connecting. The separate USB relay and JSON creation instructions below are for Mac.
 
 For the following methods choose **USB, Bluetooth or pairing file**.
 
@@ -104,6 +111,8 @@ commit or share the file; it holds Muse tokens.
 
 **Bluetooth (built, untested).** When the Muse app runs on another phone or tablet: paste your Muse SDK token,
 tap **Start Bluetooth pairing**, then add a gadget in the Muse app on the other device.
+This phone stays awake while waiting in the foreground. Its existing Bluetooth name may be filtered out by Muse.
+Names longer than 29 UTF-8 bytes are omitted. Do not rely on this route as a workaround for a failed scan.
 
 ## Tests
 

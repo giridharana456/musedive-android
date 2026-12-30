@@ -43,6 +43,11 @@ fun ComposeContentTestRule.shoot(name: String, content: @Composable () -> Unit) 
             Box(Modifier.fillMaxSize().background(LocalPalette.current.paper)) { content() }
         }
     }
+    capture(name)
+}
+
+@OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)
+fun ComposeContentTestRule.capture(name: String) {
     onRoot().captureRoboImage(
         "build/scratch/roborazzi/$name.png",
         roborazziOptions = RoborazziOptions(taskType = RoborazziTaskType.Record),

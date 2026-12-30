@@ -470,10 +470,11 @@ One screen per step, each skippable later from Settings; progress is computed fr
 | kotlinx-serialization-json | core | Pairing record and dynamic JSON payloads |
 | Bouncy Castle `bcprov-jdk18on` | core | X25519 and the P-256 curve parameters for point checks (R8 strips the rest in release) |
 | OkHttp | app | WebSocket + HTTPS (`fetch_vms`, refresh) |
+| CameraX, ZXing Core | app | On-demand QR preview and local decoding. Only the pairing screen opens the camera. No image capture, saved frames or dynamic module. |
 | Compose BOM, material3, activity-compose | app | UI |
 | kotlin-test, JUnit Jupiter, coroutines-test | tests | Unit tests |
 
-Deliberately not used: AppCompat, Hilt/Dagger, Retrofit, Room, Firebase or any analytics/crash SDK,
+Deliberately not used: Hilt/Dagger, Retrofit, Room, Firebase or any analytics/crash SDK,
 `androidx.security:security-crypto` (deprecated; the Keystore is used directly), ML Kit. Versions are pinned in
 `gradle/libs.versions.toml`; the wrapper pins Gradle 9.6.1 with its SHA-256 (AGP 9.5 needs Gradle 9.6+).
 

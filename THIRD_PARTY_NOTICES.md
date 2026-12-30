@@ -38,7 +38,8 @@ its SDK sources and stating that it was modified.
 | Bouncy Castle `bcprov-jdk18on` | Bouncy Castle License (MIT-style) |
 | kotlinx-coroutines, kotlinx-serialization | Apache-2.0 |
 | OkHttp | Apache-2.0 |
-| AndroidX / Jetpack Compose | Apache-2.0 |
+| AndroidX / Jetpack Compose / CameraX | Apache-2.0 |
+| [ZXing Core](https://github.com/zxing/zxing) | Apache-2.0 |
 | JUnit | Eclipse Public License 2.0 (tests only) |
 
 ## Avatar renderer

@@ -26,6 +26,8 @@ Muse に話しかけると、Muse が Android の電話を操作します。Muse
 できる APK は `app/build/outputs/apk/debug/app-debug.apk` です。Gradle は wrapper が決まった版を取ってきます。
 ライブラリの版は `gradle/libs.versions.toml` で固定しています。
 
+リリースでは `./gradlew :app:assembleRelease` が `:app:verifyReleasePairing` を自動実行します。Android SDK Build Tools で R8 縮小後の APK の DEX を検査し、カメラ・QR・登録・暗号化ファイルに必要な実装が欠けていたらビルドを止めます。
+
 ## 入れ方
 
 Releases から APK をダウンロードし、SHA-256 が公開値と一致することを確認してからスマホで開きます。以下のデバッグ版の手順は開発者向けです。
@@ -61,11 +63,16 @@ Android 13 以降では、Google Play 以外から入れたアプリはそのま
 
 ## Muse とペアリング
 
-### Muse Pair の QR コードで接続（0.1.2 以降）
+### Muse Pair の QR コードで接続
 
-1. MuseDive で Mac または Windows を選び、パソコンの Bluetooth をオンにして Muse Pair（[Mac](https://museearth.ai/download/muse-pair)・[Windows](https://museearth.ai/download/muse-pair-windows)）を開きます。
-2. Muse Pair に [SDK トークン](https://gadgets.muse.ai/settings/sdk-tokens)を入力し、Muse の「設定 → デバイス」で表示された端末を追加します。
-3. MuseDive で QR コードを読み取ります。Google Play 開発者サービスが必要です。認証情報が含まれるため撮影・共有しないでください。Android 実機での接続は未検証です。
+1. MuseDive で **Mac** または **Windows** を選びます。パソコンで Muse Pair（[Mac](https://museearth.ai/download/muse-pair): `Muse-Pair-macOS.dmg` / [Windows](https://museearth.ai/download/muse-pair-windows): `Muse-Pair-Windows.zip`）をダウンロードし、Bluetooth をオンにして Muse Pair を開き、最初に **MuseDive** を選びます。
+2. Muse Pair に [SDK トークン](https://gadgets.muse.ai/settings/sdk-tokens)（`mgst_…`）を入力します（取得リンクは Muse Pair 内にもあります）。Muse アプリの「設定 → デバイス」で表示された端末を追加すると、スマホ用 QR コードが表示されます。
+3. MuseDive で「QR コードを読み取る」を押してカメラを許可し、コード全体を映します。タップでピントを合わせ、指を広げると拡大できます。コードには認証情報が含まれるため、撮影・共有しないでください。
+4. このソースの内蔵スキャナーは Google Play 開発者サービスや通信がなくても読み取れます。画像は保存・送信しません。Muse の登録確認には通信が必要です。接続できないときはパソコンの表示を残し、通信が戻ったら再度読み取ってください。許可が出ない場合は「設定 → アプリ → MuseDive → 権限 → カメラ」を確認してください。
+
+Android 0.1.2 は旧スキャナーです。Windows の Muse Pair 1.0.1 の通常画面は QR 表示のみです。別端末との直接 Bluetooth 接続は実機未検証で、端末名によっては Muse の候補に表示されません。
+
+**Windows でカメラを使えない場合**　両方の端末に「暗号化ファイル」が必要です。Windows の QR 画面で「暗号化ファイル（Android）」を押し、自分のパソコンの非共有フォルダーに新規保存します。USB ファイル転送で `.musedive` ファイルだけをスマホにコピーしてください。USB デバッグは不要です。Android の Windows 手順 3 で「暗号化ファイル」を選び、ファイルを開いてパソコンに表示された 8 組のコードを入力します。接続完了までパソコンの画面は閉じず、ファイルとコードは共有せず、完了後に両方の端末からファイルを削除してください。下記の USB 中継と JSON 作成手順は Mac 用です。
 
 次の方法を使う場合は「USB・Bluetooth・ファイルで接続」を選んでください。
 
@@ -107,6 +114,8 @@ bash Scripts/muse-pair.sh --token-file /path/to/sdk-token --out ~/muse-pairing-a
 
 **Bluetooth（作ってあるが未検証）。** Muse アプリが別の電話やタブレットで動いているときに使います。
 Muse の SDK トークンを貼り付けて **Bluetooth ペアリングを開始** を押し、別の端末の Muse アプリでガジェットを追加します。
+待機画面を開いている間だけ自動消灯を防ぎます。端末名をそのまま使い、UTF-8 で 29 バイトを超える名前は送信しません。
+Muse の候補に表示されない可能性があるため、QR が読めないときの確実な代替手段にはできません。
 
 ## テスト
 

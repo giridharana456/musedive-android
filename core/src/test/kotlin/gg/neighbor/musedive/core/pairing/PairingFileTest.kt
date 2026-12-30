@@ -61,6 +61,33 @@ class PairingFileTest {
     }
 
     @Test
+    fun musePairCompactQrPayloadsImportWithRequiredAndOptionalFields() {
+        val requiredOnly = """{"access_token":"fake-access","node_id":"gadget-0a1b2c","refresh_token":"hatch_refresh:fake-refresh","sdk_token":"mgst_fakefakefake"}"""
+        val base = assertIs<Result.Ok>(parse(requiredOnly)).record
+        assertEquals("gadget-0a1b2c", base.nodeId)
+        assertEquals("fake-access", base.accessToken)
+        assertEquals("hatch_refresh:fake-refresh", base.refreshToken)
+        assertEquals("mgst_fakefakefake", base.sdkToken)
+        assertEquals("", base.username)
+        assertEquals("", base.apiUrl)
+        assertEquals("https://api.muse.ai", base.apiUrlV2)
+        assertEquals("hatch.metaaivm.com", base.noiseHost)
+        assertEquals("", base.preferredVmId)
+
+        val fullQr = """{"access_token":"fake-access","api_url":"https://hatch-api.meta.ai","api_url_v2":"https://api.muse.ai","node_id":"gadget-0a1b2c","noise_host":"hatch.metaaivm.com","preferred_vm_id":"vm-123","refresh_token":"hatch_refresh:fake-refresh","sdk_token":"mgst_fakefakefake","username":"alice"}"""
+        val full = assertIs<Result.Ok>(parse(fullQr)).record
+        assertEquals("gadget-0a1b2c", full.nodeId)
+        assertEquals("fake-access", full.accessToken)
+        assertEquals("hatch_refresh:fake-refresh", full.refreshToken)
+        assertEquals("mgst_fakefakefake", full.sdkToken)
+        assertEquals("alice", full.username)
+        assertEquals("https://hatch-api.meta.ai", full.apiUrl)
+        assertEquals("https://api.muse.ai", full.apiUrlV2)
+        assertEquals("hatch.metaaivm.com", full.noiseHost)
+        assertEquals("vm-123", full.preferredVmId)
+    }
+
+    @Test
     fun aBadPreferredVmIsDroppedNotFatal() {
         val record = assertIs<Result.Ok>(parse(scriptOutput.replace("\"preferred_vm_id\":\"\"", "\"preferred_vm_id\":\"has space\""))).record
         assertEquals("", record.preferredVmId)

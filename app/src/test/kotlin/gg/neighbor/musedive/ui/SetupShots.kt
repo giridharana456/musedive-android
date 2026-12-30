@@ -71,10 +71,18 @@ class SetupShots {
         compose.shoot("pair_options") { PairingScreen {} }
         compose.onNodeWithText("Windows").performClick()
         compose.onNodeWithText("muse-pair-windows", substring = true).assertExists()
+        compose.onNodeWithText("Muse-Pair-Windows.zip", substring = true).assertExists()
+        compose.onNodeWithText("MuseDive", substring = true).assertExists()
+        compose.capture("pair_win_step1")
+        compose.onNodeWithText("Copy download link").performClick()
+        compose.onNodeWithText("Link copied ✓").assertIsDisplayed()
         compose.onNodeWithText("Next").performClick()
+        compose.onNodeWithText("mgst_", substring = true).assertExists()
         compose.onNodeWithText("Get an SDK token", substring = true).assertExists()
+        compose.capture("pair_win_step2")
         compose.onNodeWithText("Next").performClick()
         compose.onNodeWithText("Scan QR code").assertIsDisplayed()
+        compose.capture("pair_win_step3")
     }
 
     @Config(qualifiers = "+ja")
@@ -82,9 +90,17 @@ class SetupShots {
         compose.shoot("pair_options_ja") { PairingScreen {} }
         compose.onNodeWithText("Mac").performClick()
         compose.onNodeWithText("museearth.ai/download/muse-pair", substring = true).assertExists()
+        compose.onNodeWithText("Muse-Pair-macOS.dmg", substring = true).assertExists()
+        compose.onNodeWithText("「MuseDive」", substring = true).assertExists()
+        compose.capture("pair_mac_ja_step1")
+        compose.onNodeWithText("ダウンロード URL をコピー").performClick()
+        compose.onNodeWithText("コピーしました ✓").assertIsDisplayed()
         compose.onNodeWithText("次へ").performClick()
+        compose.onNodeWithText("mgst_", substring = true).assertExists()
+        compose.capture("pair_mac_ja_step2")
         compose.onNodeWithText("次へ").performClick()
         compose.onNodeWithText("QR コードを読み取る").assertIsDisplayed()
+        compose.capture("pair_mac_ja_step3")
     }
 
     @Test fun pairing() = compose.shoot("pairing") { PairingScreen {} }

@@ -10,6 +10,7 @@ import gg.neighbor.musedive.BuildConfig
 import gg.neighbor.musedive.core.muse.MusePairingRecord
 import gg.neighbor.musedive.core.pairing.PairingCheck
 import gg.neighbor.musedive.core.pairing.PairingFile
+import gg.neighbor.musedive.core.pairing.WindowsTransfer
 import gg.neighbor.musedive.link.MuseLinkService
 import gg.neighbor.musedive.link.OkHttpMuseHttp
 import gg.neighbor.musedive.museDive
@@ -31,12 +32,18 @@ object PairingImport {
         data object NoNetwork : Result()
     }
 
-    suspend fun import(context: Context, uri: Uri): Result {
-        val bytes = withContext(Dispatchers.IO) {
+    private suspend fun read(context: Context, uri: Uri, maxBytes: Int): ByteArray? =
+        withContext(Dispatchers.IO) {
             runCatching {
-                context.contentResolver.openInputStream(uri)?.use { it.readNBytesCompat(PairingFile.MAX_BYTES + 1) }
+                context.contentResolver.openInputStream(uri)?.use { it.readNBytesCompat(maxBytes + 1) }
             }.getOrNull()
-        } ?: return Result.Unreadable
+        }
+
+    suspend fun readWindowsFile(context: Context, uri: Uri): ByteArray? =
+        read(context, uri, WindowsTransfer.maxBytes)?.takeIf(WindowsTransfer::recognizes)
+
+    suspend fun import(context: Context, uri: Uri): Result {
+        val bytes = read(context, uri, PairingFile.MAX_BYTES) ?: return Result.Unreadable
         return importBytes(context, bytes)
     }
 

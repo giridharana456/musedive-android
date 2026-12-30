@@ -35,9 +35,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import gg.neighbor.musedive.R
 import gg.neighbor.musedive.core.pairing.PairingFile
 import gg.neighbor.musedive.core.pairing.PairingStart
@@ -52,7 +55,7 @@ import kotlinx.coroutines.launch
 
 
 @Composable
-internal fun ManualPairing(onBack: () -> Unit) {
+internal fun ManualPairing(onBack: () -> Unit, bluetoothOnly: Boolean = false) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
@@ -70,7 +73,7 @@ internal fun ManualPairing(onBack: () -> Unit) {
 
     PageColumn {
         PageTop(stringResource(R.string.pair_title), onBack)
-        if (BluetoothPairing()) return@PageColumn
+        if (showBluetoothPairing(bluetoothOnly) || bluetoothOnly) return@PageColumn
         SectionHeading("02", stringResource(R.string.pair_file_title))
         Text(stringResource(R.string.pair_file_body))
         Text(stringResource(R.string.pair_file_warning), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 12.dp))
@@ -121,11 +124,11 @@ internal fun importText(result: PairingImport.Result) = when (result) {
 }
 
 @Composable
-private fun BluetoothPairing(): Boolean {
+private fun showBluetoothPairing(bluetoothOnly: Boolean): Boolean {
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
-    var useMac by remember { mutableStateOf(true) }
+    var useMac by remember { mutableStateOf(!bluetoothOnly) }
     var macJob by remember { mutableStateOf<Job?>(null) }
     var macState by remember { mutableStateOf<MacPairing.State?>(null) }
     val paired by context.museDive.pairing.paired.collectAsState()
@@ -191,7 +194,7 @@ private fun BluetoothPairing(): Boolean {
     val state = current?.state?.collectAsState()?.value
     if (current == null || state is BlePairingPeripheral.State.Failed || state is BlePairingPeripheral.State.Idle) {
         Text(stringResource(if (useMac) R.string.mac_body else R.string.pair_ble_body))
-        Key(onClick = {
+        if (!bluetoothOnly) Key(onClick = {
             useMac = !useMac
             problem = null
         }) { Text(stringResource(if (useMac) R.string.mac_other else R.string.mac_title)) }
@@ -202,7 +205,7 @@ private fun BluetoothPairing(): Boolean {
         val sdkPage = "https://gadgets.muse.ai/settings/sdk-tokens"
         Key(onClick = {
             try {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(sdkPage)))
+                context.startActivity(Intent(Intent.ACTION_VIEW, sdkPage.toUri()))
             } catch (_: ActivityNotFoundException) {
                 problem = sdkPage
             }
@@ -274,5 +277,21 @@ private fun BluetoothPairing(): Boolean {
         else -> null
     }
     line?.let { Text(it, Modifier.padding(top = 8.dp)) }
-    return state is BlePairingPeripheral.State.Advertising || state is BlePairingPeripheral.State.Connected
+    return keepScreenOnDuringBlePairing(state)
+}
+
+// The phone waits for approval on a second device. Release on pause even if the
+// screen stays composed, and preserve a pre-existing request from the host view.
+@Composable
+internal fun keepScreenOnDuringBlePairing(state: BlePairingPeripheral.State?): Boolean {
+    if (state !is BlePairingPeripheral.State.Advertising && state !is BlePairingPeripheral.State.Connected) {
+        return false
+    }
+    val view = LocalView.current
+    LifecycleResumeEffect(view) {
+        val previous = view.keepScreenOn
+        view.keepScreenOn = true
+        onPauseOrDispose { view.keepScreenOn = previous }
+    }
+    return true
 }
