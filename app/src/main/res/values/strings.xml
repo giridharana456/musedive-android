@@ -213,4 +213,5 @@
     <string name="home_copied">Copied</string>
     <string name="home_share">Share</string>
     <string name="home_clear">Clear</string>
+    <string name="details_nix_avatar">Nix animated avatar</string>
 </resources>

@@ -61,6 +61,15 @@ class AppPrefs(context: Context) {
             prefs.edit().putString(LAST_REPLY, value).apply()
         }
 
+    private val nixAvatarOn = MutableStateFlow(prefs.getBoolean(NIX_AVATAR, true))
+    /** Use the animated Nix avatar (ported from a13n-go) on the home screen. */
+    val nixAvatar: StateFlow<Boolean> = nixAvatarOn.asStateFlow()
+
+    fun setNixAvatar(value: Boolean) {
+        prefs.edit().putBoolean(NIX_AVATAR, value).apply()
+        nixAvatarOn.value = value
+    }
+
     private val _policy = MutableStateFlow(
         OwnerPolicy(prefs.getBoolean(PAUSED, false), prefs.getStringSet(BLOCKED, emptySet()).orEmpty().toSet()),
     )
@@ -92,6 +101,7 @@ class AppPrefs(context: Context) {
 
     private companion object {
         const val CAPTIONS = "captions"
+        const val NIX_AVATAR = "nix_avatar"
         const val THEME = "theme"
         const val THEME_PAPER = "paper"
         const val THEME_VIOLET = "violet"

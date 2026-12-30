@@ -20,7 +20,11 @@ import androidx.compose.ui.unit.dp
 import gg.neighbor.musedive.Finish
 import gg.neighbor.musedive.R
 import gg.neighbor.musedive.avatar.MuseAvatar
+import gg.neighbor.musedive.avatar.MuseMode
 import gg.neighbor.musedive.avatar.museAccent
+import gg.neighbor.musedive.ui.nix.AvatarState
+import gg.neighbor.musedive.ui.nix.AvatarTone
+import gg.neighbor.musedive.ui.nix.NixAvatar
 import gg.neighbor.musedive.link.MuseLinkService
 import gg.neighbor.musedive.museDive
 import gg.neighbor.musedive.talk.TalkTrigger
@@ -50,7 +54,8 @@ fun HomeScreen(setup: SetupState, onDetails: () -> Unit, onSetup: () -> Unit, on
     val reply by app.status.reply.collectAsState()
     val captions by app.prefs.captions.collectAsState()
     val speaking by app.status.speaking.collectAsState()
-    HomePanel(home, banner, { app.status.banner.value = null }, onDetails, resident = resident,
+    val nixAvatar by app.prefs.nixAvatar.collectAsState()
+    HomePanel(home, banner, { app.status.banner.value = null }, onDetails, resident = resident, nixAvatar = nixAvatar,
         speaking = speaking, replay = { MuseLinkService.instance?.talk?.replay() },
         stopSpeech = { MuseLinkService.instance?.talk?.stopSpeech() },
         quit = { MuseLinkService.quit(context) }, toggle = { app.prefs.setAvatar(!resident) },
@@ -70,7 +75,7 @@ fun HomeScreen(setup: SetupState, onDetails: () -> Unit, onSetup: () -> Unit, on
 @Composable
 internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, details: () -> Unit, press: () -> Unit,
     resident: Boolean = true, toggle: () -> Unit = {}, transcript: String = "", quit: () -> Unit = {},
-    speaking: Boolean = false, replay: () -> Unit = {}, stopSpeech: () -> Unit = {},
+    speaking: Boolean = false, replay: () -> Unit = {}, stopSpeech: () -> Unit = {}, nixAvatar: Boolean = true,
 ) {
     val context = LocalContext.current
     val waiting = home.primary == Primary.TALK && !home.talking
@@ -90,7 +95,26 @@ internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, de
                 Column(Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                     Spacer(Modifier.height(Space.l))
                     DisplayPanel(Modifier.fillMaxWidth(), press.takeIf { home.primary == Primary.TALK || home.primary == Primary.SEND }, label) {
-                        if (museAccent(home.look) != null) MuseAvatar(home.look, Modifier.padding(top = Space.l).size(side))
+                        if (nixAvatar) {
+                            val nixState = when (home.look.mode) {
+                                MuseMode.IDLE -> AvatarState.Idle
+                                MuseMode.BOOT -> AvatarState.Thinking
+                                MuseMode.LISTENING -> AvatarState.Listening
+                                MuseMode.THINKING -> if (home.look.working) AvatarState.Acting else AvatarState.Thinking
+                                MuseMode.SPEAKING -> AvatarState.Speaking
+                                MuseMode.ERROR -> AvatarState.Error
+                                MuseMode.OFF -> AvatarState.Paused
+                            }
+                            val nixTone = when (home.look.mode) {
+                                MuseMode.SPEAKING, MuseMode.IDLE -> AvatarTone.Happy
+                                MuseMode.LISTENING -> AvatarTone.Curious
+                                MuseMode.THINKING -> AvatarTone.Thoughtful
+                                MuseMode.ERROR -> AvatarTone.Concerned
+                                else -> AvatarTone.Calm
+                            }
+                            NixAvatar(nixState, nixTone, Modifier.padding(top = Space.l).size(side))
+                        }
+                        else if (museAccent(home.look) != null) MuseAvatar(home.look, Modifier.padding(top = Space.l).size(side))
                         else Spacer(Modifier.height(Space.xl))
                         DisplayStrip(home.look, accent, "muse", Modifier.padding(Space.l))
                     }

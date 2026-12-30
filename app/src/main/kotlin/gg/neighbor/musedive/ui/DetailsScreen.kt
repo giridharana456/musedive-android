@@ -100,6 +100,8 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
                     Toggle(stringResource(R.string.details_captions), captions, app.prefs::setCaptions)
                     val violet by app.prefs.violet.collectAsState()
                     Toggle(stringResource(R.string.details_violet), violet, app.prefs::setViolet)
+                    val nixAvatar by app.prefs.nixAvatar.collectAsState()
+                    Toggle(stringResource(R.string.details_nix_avatar), nixAvatar, app.prefs::setNixAvatar)
                 }
                 SectionHeading("03", stringResource(R.string.details_setup))
                 Module {
