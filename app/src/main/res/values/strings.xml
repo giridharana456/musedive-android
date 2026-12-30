@@ -208,4 +208,9 @@
     <string name="home_stop_voice">Stop voice</string>
     <string name="details_captions">Captions</string>
     <string name="details_captions_body">Show what Muse heard and said on the home screen</string>
+    <string name="details_violet">Violet theme</string>
+    <string name="home_copy">Copy</string>
+    <string name="home_copied">Copied</string>
+    <string name="home_share">Share</string>
+    <string name="home_clear">Clear</string>
 </resources>

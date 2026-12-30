@@ -115,6 +115,8 @@ class TalkController(
             onReply = { text ->
                 status.reply.value = text
                 lastReply = text
+                context.museDive.prefs.lastReply = text
+                gg.neighbor.musedive.ui.MuseWidgetProvider.refresh(context)
                 onReply(text)
                 if (turns.get() == id) status.talk.value = TalkPhase.ANSWERING
                 scope.launch { speaker.speak(text) }

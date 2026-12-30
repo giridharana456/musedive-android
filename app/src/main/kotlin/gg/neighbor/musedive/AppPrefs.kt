@@ -46,6 +46,21 @@ class AppPrefs(context: Context) {
         captionsOn.value = value
     }
 
+    private val violetOn = MutableStateFlow(prefs.getString(THEME, THEME_PAPER) == THEME_VIOLET)
+    /** Violet (Nix) palette instead of the paper palette. */
+    val violet: StateFlow<Boolean> = violetOn.asStateFlow()
+
+    fun setViolet(value: Boolean) {
+        prefs.edit().putString(THEME, if (value) THEME_VIOLET else THEME_PAPER).apply()
+        violetOn.value = value
+    }
+
+    var lastReply: String?
+        get() = prefs.getString(LAST_REPLY, null)
+        set(value) {
+            prefs.edit().putString(LAST_REPLY, value).apply()
+        }
+
     private val _policy = MutableStateFlow(
         OwnerPolicy(prefs.getBoolean(PAUSED, false), prefs.getStringSet(BLOCKED, emptySet()).orEmpty().toSet()),
     )
@@ -77,6 +92,10 @@ class AppPrefs(context: Context) {
 
     private companion object {
         const val CAPTIONS = "captions"
+        const val THEME = "theme"
+        const val THEME_PAPER = "paper"
+        const val THEME_VIOLET = "violet"
+        const val LAST_REPLY = "last_reply"
         const val PAUSED = "paused"
         const val BLOCKED = "blocked_packages"
         const val AGREED = "disclosure_agreed"

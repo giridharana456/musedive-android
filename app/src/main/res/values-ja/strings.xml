@@ -208,4 +208,9 @@
     <string name="home_stop_voice">音声を停止</string>
     <string name="details_captions">キャプション</string>
     <string name="details_captions_body">ホーム画面に Muse の聞いたこと・答えたことを表示</string>
+    <string name="details_violet">バイオレットテーマ</string>
+    <string name="home_copy">コピー</string>
+    <string name="home_copied">コピーしました</string>
+    <string name="home_share">共有</string>
+    <string name="home_clear">クリア</string>
 </resources>

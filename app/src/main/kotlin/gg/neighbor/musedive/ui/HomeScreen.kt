@@ -72,6 +72,7 @@ internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, de
     resident: Boolean = true, toggle: () -> Unit = {}, transcript: String = "", quit: () -> Unit = {},
     speaking: Boolean = false, replay: () -> Unit = {}, stopSpeech: () -> Unit = {},
 ) {
+    val context = LocalContext.current
     val waiting = home.primary == Primary.TALK && !home.talking
     val palette = LocalPalette.current
     val ink = palette.ink
@@ -102,6 +103,19 @@ internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, de
                         horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                         Key(stringResource(R.string.home_replay), replay, enabled = !speaking)
                         if (speaking) Key(stringResource(R.string.home_stop_voice), stopSpeech, fill = Signal.stop)
+                        val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
+                        Key(stringResource(R.string.home_copy), {
+                            clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("muse", transcript))
+                            android.widget.Toast.makeText(context, context.getString(R.string.home_copied), android.widget.Toast.LENGTH_SHORT).show()
+                        })
+                        Key(stringResource(R.string.home_share), {
+                            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, transcript)
+                            context.startActivity(Intent.createChooser(send, context.getString(R.string.home_share)))
+                        })
+                        Key(stringResource(R.string.home_clear), {
+                            context.museDive.status.heard.value = ""
+                            context.museDive.status.reply.value = ""
+                        })
                     }
                     androidx.compose.material3.HorizontalDivider(color = ink.copy(alpha = .18f))
                     Row(Modifier.fillMaxWidth().padding(vertical = Space.m),

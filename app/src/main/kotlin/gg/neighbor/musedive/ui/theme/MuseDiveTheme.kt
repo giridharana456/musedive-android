@@ -33,11 +33,16 @@ object MuseType {
 }
 
 @Composable
-fun MuseDiveTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val palette = if (dark) Palette.Dark else Palette.Light
+fun MuseDiveTheme(dark: Boolean = isSystemInDarkTheme(), violet: Boolean = false, content: @Composable () -> Unit) {
+    val palette = when {
+        violet && dark -> Palette.VioletDark
+        violet -> Palette.Violet
+        dark -> Palette.Dark
+        else -> Palette.Light
+    }
     val scheme = if (dark) darkColorScheme() else lightColorScheme()
     val colors = scheme.copy(
-        primary = Signal.on,
+        primary = if (violet) Color(0xFF5B4BE0) else Signal.on,
         onPrimary = Color.White,
         primaryContainer = palette.key,
         onPrimaryContainer = palette.ink,

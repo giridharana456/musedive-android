@@ -43,6 +43,25 @@ data class Palette(
             hairline = Color(0xFF2E2E2E),
             dark = true,
         )
+        /** Nix violet light: lavender paper, white keys, deep indigo ink. */
+        val Violet = Palette(
+            paper = Color(0xFFE9E3FF),
+            surface = Color(0xFFF2EEFF),
+            key = Color(0xFFFFFFFF),
+            ink = Color(0xFF191733),
+            ink2 = Color(0xFF4E4A72),
+            hairline = Color(0xFFC6B9F2),
+            dark = false,
+        )
+        val VioletDark = Palette(
+            paper = Color(0xFF121022),
+            surface = Color(0xFF1A1730),
+            key = Color(0xFF292452),
+            ink = Color(0xFFF3F1FF),
+            ink2 = Color(0xFFBBB4E4),
+            hairline = Color(0xFF3B3466),
+            dark = true,
+        )
     }
 }
 

@@ -38,7 +38,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            MuseDiveTheme {
+            val violet by museDive.prefs.violet.collectAsState()
+            MuseDiveTheme(violet = violet) {
                 Box(Modifier.fillMaxSize().background(LocalPalette.current.paper).safeDrawingPadding()) {
                     Root(resumes.intValue)
                 }
