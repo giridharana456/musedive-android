@@ -7,8 +7,10 @@ import android.Manifest
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.net.ConnectivityManager
@@ -66,6 +68,11 @@ class MuseLinkService : Service() {
     private var wake: WakeListener? = null
     private var linkJob: Job? = null
     private var notificationJob: Job? = null
+    private val lockReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_SCREEN_OFF && app.prefs.stopOnLock.value) stopWork()
+        }
+    }
     private val defaultNetwork = DefaultNetwork()
     private val network = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
@@ -107,6 +114,7 @@ class MuseLinkService : Service() {
                 on && ok && link === AppStatus.Link.Ready && mic && quiet
             }.distinctUntilChanged().collect { on -> wake?.setListening(on) }
         }
+        registerReceiver(lockReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF))
         getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
         // However the owner pauses (the Home switch, the notification, withdrawing consent), what runs stops at once.
         scope.launch {
@@ -128,10 +136,7 @@ class MuseLinkService : Service() {
         when (intent?.action) {
             ACTION_PAUSE -> app.prefs.setPaused(true).also { dispatcher.stopAll() }
             ACTION_RESUME -> app.prefs.setPaused(false)
-            ACTION_STOP_WORK -> {
-                dispatcher.stopAll()
-                work.stopped()
-            }
+            ACTION_STOP_WORK -> stopWork()
             ACTION_QUIT -> {
                 app.prefs.shouldRun = false
                 stopSelf()
@@ -154,6 +159,7 @@ class MuseLinkService : Service() {
         instance = null
         running.value = false
         micReady.value = false
+        runCatching { unregisterReceiver(lockReceiver) }
         runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network) }
         wake?.close()
         talk.shutdown()
@@ -176,6 +182,12 @@ class MuseLinkService : Service() {
             val error = (result["error"] as? JsonPrimitive)?.contentOrNull
             withContext(Dispatchers.Main) { answer(ok, error) }
         }
+    }
+
+    /** The owner takes over: stop every running command and close the work notice (Home Stop and bubble Stop). */
+    fun stopWork() {
+        dispatcher.stopAll()
+        work.stopped()
     }
 
     /** Starts the link again with a newly imported pairing. */

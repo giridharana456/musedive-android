@@ -150,7 +150,27 @@ class AppPrefs(context: Context) {
         get() = prefs.getString(GUARD_WORDS, null)?.ifBlank { null } ?: ActionGuard.DEFAULT_WORDS.joinToString(", ")
         set(value) = prefs.edit().putString(GUARD_WORDS, value).apply()
 
+    private val chatBubbleOn = MutableStateFlow(prefs.getBoolean(BUBBLE, true))
+    /** Show Muse's last exchange in a chat bubble floating over other apps (accessibility overlay). */
+    val chatBubble: StateFlow<Boolean> = chatBubbleOn.asStateFlow()
+
+    fun setChatBubble(value: Boolean) {
+        prefs.edit().putBoolean(BUBBLE, value).apply()
+        chatBubbleOn.value = value
+    }
+
+    private val stopOnLockOn = MutableStateFlow(prefs.getBoolean(STOP_LOCK, true))
+    /** Locking the phone stops whatever Muse is doing on it (as phone agents like BigBirdUI do). */
+    val stopOnLock: StateFlow<Boolean> = stopOnLockOn.asStateFlow()
+
+    fun setStopOnLock(value: Boolean) {
+        prefs.edit().putBoolean(STOP_LOCK, value).apply()
+        stopOnLockOn.value = value
+    }
+
     private companion object {
+        const val STOP_LOCK = "stop_on_lock"
+        const val BUBBLE = "chat_bubble"
         const val CAPTIONS = "captions"
         const val AVATAR = "avatar_style"
         const val AVATAR_ORB = "orb"

@@ -20,6 +20,7 @@ import gg.neighbor.musedive.talk.TalkTrigger
 class PilotAccessibilityService : AccessibilityService() {
     val cursor = MuseCursor(this)
     private var companionFace: MuseCompanion? = null
+    private var chatBubble: MuseChatBubble? = null
     @Volatile var lastEventMs: Long = 0
         private set
 
@@ -35,6 +36,8 @@ class PilotAccessibilityService : AccessibilityService() {
         current = this
         companionFace?.stop()
         companionFace = MuseCompanion(this).also { it.start() }
+        chatBubble?.stop()
+        chatBubble = MuseChatBubble(this).also { it.start() }
         lastEventMs = SystemClock.uptimeMillis()
         accessibilityButtonController.registerAccessibilityButtonCallback(buttonCallback)
         // Accessibility services are started by the system after a reboot and may start the link from the background.
@@ -73,6 +76,8 @@ class PilotAccessibilityService : AccessibilityService() {
     private fun clear() {
         companionFace?.stop()
         companionFace = null
+        chatBubble?.stop()
+        chatBubble = null
         cursor.clear()
         runCatching { accessibilityButtonController.unregisterAccessibilityButtonCallback(buttonCallback) }
         if (current === this) current = null

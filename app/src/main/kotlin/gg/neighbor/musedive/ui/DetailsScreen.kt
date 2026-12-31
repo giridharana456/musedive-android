@@ -113,6 +113,11 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
                     Segmented(avatarNames.map { stringResource(it) }, avatarIds.indexOf(avatarStyle).coerceAtLeast(0)) {
                         app.prefs.setAvatarStyle(avatarIds[it])
                     }
+                    val bubbleOn by app.prefs.chatBubble.collectAsState()
+                    SwitchRow(
+                        stringResource(R.string.details_bubble_enable), bubbleOn, app.prefs::setChatBubble,
+                        description = stringResource(R.string.details_bubble_body),
+                    )
                 }
                 SectionHeading("03", stringResource(R.string.details_voice))
                 Module {
@@ -142,6 +147,9 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
                 }
                 SectionHeading("04", stringResource(R.string.details_guard))
                 Module {
+                    val lockOn by app.prefs.stopOnLock.collectAsState()
+                    SwitchRow(stringResource(R.string.details_stop_lock), lockOn, app.prefs::setStopOnLock,
+                        description = stringResource(R.string.details_stop_lock_body))
                     val guardOn by app.prefs.guardEnabled.collectAsState()
                     SwitchRow(stringResource(R.string.details_guard_enable), guardOn, app.prefs::setGuardEnabled,
                         description = stringResource(R.string.details_guard_body))

@@ -22,3 +22,17 @@ the trace.
 - While Muse works, a guarded action pauses up to 45 seconds for the answer. Pausing, stopping or losing the
   link cancels the question. No answer counts as Deny.
 - Resuming after a refusal is up to Muse: the result error is "not approved by the owner".
+
+## Pack 2 — chat bubble over other apps, stop on lock
+
+Two more phone-agent repos surfaced by the same Bilibili search were cloned and read:
+[BigBirdUI](https://github.com/zhang3c3c33c/BigBirdUI) (GPL-3.0) and
+[Aries-AI](https://github.com/ZG0704666/Aries-AI) (AGPL-3.0). Again only ideas were reused — original Kotlin, no code.
+
+| Source | What was taken | Where it lives in MuseDive |
+| --- | --- | --- |
+| BigBirdUI — "switch to another app, AI keeps working in the background; tap Stop or 'I'll take over'"; DeftHand — progress island | **Floating chat bubble**: an accessibility overlay (same window type as the avatar) showing Muse's last exchange and live status while the owner is in another app. Collapsed it is a 54 dp round bubble with a status dot; tap it to open a card with what you said, Muse's reply, how many steps the job has run, and one-tap buttons: Talk (or Interject while Muse works), Stop, Stop voice, and Allow / Deny when a guarded action is waiting. Drag it anywhere, tap the card to open the app; answer cards stay 10 seconds. | `a11y/MuseChatBubble.kt`, started by `PilotAccessibilityService`, Details › Chat bubble over other apps |
+| BigBirdUI — "locking the screen stops the task" | **Stop when the phone locks**: ACTION_SCREEN_OFF stops running commands and closes the work notice, so a task never keeps tapping behind a locked screen. | `MuseLinkService` lock receiver, Details › Stop when the phone locks |
+
+The bubble reads only `AppStatus` (heard text, reply, step count, approval summary) and never the screen. Aries-AI's
+virtual-display and screenshot-cache ideas need Shizuku/virtual screens and were not applicable.

@@ -246,4 +246,21 @@
     <string name="approval_deny">Deny</string>
     <string name="details_stats_summary">Last %1$d actions · %2$d ok · %3$d failed · average %4$d ms</string>
     <string name="details_stats_top">Most used: %1$s (%2$d)</string>
+
+    <string name="details_bubble_enable">Chat bubble over other apps</string>
+    <string name="details_bubble_body">Show Muse\'s last exchange in a floating bubble while you use other apps. Tap it to open, drag it anywhere; answers stay 10 seconds.</string>
+    <string name="bubble_desc">Muse chat bubble</string>
+    <string name="bubble_talk">Talk</string>
+    <string name="bubble_interject">Interject</string>
+    <string name="bubble_stop">Stop</string>
+    <string name="bubble_stop_voice">Stop voice</string>
+    <string name="bubble_allow">Allow</string>
+    <string name="bubble_deny">Deny</string>
+    <string name="bubble_needs_ok">Muse asks: %1$s. Allow or deny?</string>
+    <string name="bubble_status_ok">Needs your OK</string>
+    <string name="bubble_status_steps">Working · %1$d steps</string>
+    <string name="bubble_status_working">Working</string>
+    <string name="bubble_status_speaking">Speaking</string>
+    <string name="details_stop_lock">Stop when the phone locks</string>
+    <string name="details_stop_lock_body">Locking the phone stops whatever Muse is doing, like phone agents that keep control from other apps.</string>
 </resources>

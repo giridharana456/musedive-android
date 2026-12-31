@@ -246,4 +246,21 @@
     <string name="approval_deny">拒否</string>
     <string name="details_stats_summary">最近 %1$d 件 · 成功 %2$d · 失敗 %3$d · 平均 %4$d ms</string>
     <string name="details_stats_top">最多: %1$s（%2$d 回）</string>
+
+    <string name="details_bubble_enable">他のアプリ上のチャットバブル</string>
+    <string name="details_bubble_body">他のアプリを使っている間も、MuseDiveの最新のやり取りを浮かぶバブルに表示します。タップで開き、ドラッグで移動。回答は10秒で閉じます。</string>
+    <string name="bubble_desc">MuseDiveチャットバブル</string>
+    <string name="bubble_talk">話す</string>
+    <string name="bubble_interject">割り込む</string>
+    <string name="bubble_stop">停止</string>
+    <string name="bubble_stop_voice">読み上げ停止</string>
+    <string name="bubble_allow">許可</string>
+    <string name="bubble_deny">拒否</string>
+    <string name="bubble_needs_ok">MuseDiveからの確認：%1$s。許可しますか？</string>
+    <string name="bubble_status_ok">確認待ち</string>
+    <string name="bubble_status_steps">作業中 · %1$d ステップ</string>
+    <string name="bubble_status_working">作業中</string>
+    <string name="bubble_status_speaking">読み上げ中</string>
+    <string name="details_stop_lock">ロック時に停止</string>
+    <string name="details_stop_lock_body">画面をロックするとMuseDiveの作業を停止します。</string>
 </resources>
