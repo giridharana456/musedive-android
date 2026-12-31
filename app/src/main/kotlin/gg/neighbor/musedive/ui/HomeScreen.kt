@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -89,9 +90,11 @@ internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, de
     Box(Modifier.fillMaxSize().background(palette.paper), Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 480.dp).fillMaxSize().padding(horizontal = Space.side, vertical = Space.l),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("musedive for android", Modifier.weight(1f), style = MuseType.mono, color = ink)
-                Key(stringResource(R.string.home_details), details)
+            // Top bar: brand dot and word on the left, Details as a quiet bordered pill on the right.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                Box(Modifier.size(10.dp).background(accent, CircleShape))
+                Text("musedive for android", Modifier.weight(1f), style = MuseType.brand, color = ink)
+                Key(stringResource(R.string.home_details), details, style = MuseType.keySmall)
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val side = minOf(360.dp, maxWidth - 32.dp, (maxHeight - 160.dp).coerceAtLeast(112.dp))
@@ -136,40 +139,43 @@ internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, de
                         else Spacer(Modifier.height(Space.xl))
                         DisplayStrip(home.look, accent, "muse", Modifier.padding(Space.l))
                     }
-                    Text(stringResource(home.phase), Modifier.fillMaxWidth().padding(vertical = Space.l)
-                        .semantics { liveRegion = LiveRegionMode.Polite }, color = ink,
-                        style = MuseType.phase, textAlign = TextAlign.Start)
-                    if (transcript.isNotEmpty()) Text(transcript, Modifier.fillMaxWidth().padding(bottom = Space.l),
-                        style = MuseType.mono, color = ink)
-                    if (transcript.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(bottom = Space.l),
-                        horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                        Key(stringResource(R.string.home_replay), replay, enabled = !speaking)
-                        if (speaking) Key(stringResource(R.string.home_stop_voice), stopSpeech, fill = Signal.stop)
-                        val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
-                        Key(stringResource(R.string.home_copy), {
-                            clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("muse", transcript))
-                            android.widget.Toast.makeText(context, context.getString(R.string.home_copied), android.widget.Toast.LENGTH_SHORT).show()
-                        })
-                        Key(stringResource(R.string.home_share), {
-                            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, transcript)
-                            context.startActivity(Intent.createChooser(send, context.getString(R.string.home_share)))
-                        })
-                        Key(stringResource(R.string.home_clear), {
-                            context.museDive.status.heard.value = ""
-                            context.museDive.status.reply.value = ""
-                        })
+                    // Status line: a badge with the avatar's mode word, then the phase sentence.
+                    Row(Modifier.fillMaxWidth().padding(top = Space.l), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                        Badge(modeWord(home.look), tone = if (home.problem) Signal.stop else accent)
+                        Text(stringResource(home.phase), Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+                            color = ink, style = MuseType.phase, textAlign = TextAlign.Start)
                     }
-                    androidx.compose.material3.HorizontalDivider(color = ink.copy(alpha = .18f))
-                    Row(Modifier.fillMaxWidth().padding(vertical = Space.m),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-                        Key(onClick = toggle, modifier = Modifier.weight(1f)) {
-                            Lamp(Signal.done, resident)
-                            Spacer(Modifier.width(Space.s))
-                            Text(stringResource(if (resident) R.string.avatar_hide else R.string.avatar_show),
-                                color = ink, style = MuseType.keySmall)
+                    if (transcript.isNotEmpty()) {
+                        BorderedCard(Modifier.padding(top = Space.l)) {
+                            Text(stringResource(R.string.home_transcript), style = MuseType.mono, color = palette.ink2)
+                            Text(transcript, Modifier.fillMaxWidth(), style = MuseType.note, color = ink)
+                            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.s),
+                                verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                                Key(stringResource(R.string.home_replay), replay, enabled = !speaking)
+                                if (speaking) Key(stringResource(R.string.home_stop_voice), stopSpeech, fill = Signal.stop)
+                                val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
+                                Key(stringResource(R.string.home_copy), {
+                                    clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("muse", transcript))
+                                    android.widget.Toast.makeText(context, context.getString(R.string.home_copied), android.widget.Toast.LENGTH_SHORT).show()
+                                })
+                                Key(stringResource(R.string.home_share), {
+                                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, transcript)
+                                    context.startActivity(Intent.createChooser(send, context.getString(R.string.home_share)))
+                                })
+                                Key(stringResource(R.string.home_clear), {
+                                    context.museDive.status.heard.value = ""
+                                    context.museDive.status.reply.value = ""
+                                })
+                            }
                         }
-                        if (waiting) Key(label, press)
                     }
+                    // Avatar row: a switch (whole row toggles) and the small talk key while a question is waiting.
+                    BorderedCard(Modifier.padding(top = Space.l)) {
+                        SwitchRow(title = stringResource(if (resident) R.string.avatar_hide else R.string.avatar_show),
+                            description = stringResource(R.string.home_avatar_note), checked = resident, onChange = { toggle() })
+                        if (waiting) Key(label, press, Modifier.fillMaxWidth(), style = MuseType.keySmall)
+                    }
+                    Spacer(Modifier.height(Space.l))
                 }
             }
             Key(if (waiting) stringResource(R.string.action_stop) else label,

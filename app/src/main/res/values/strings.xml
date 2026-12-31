@@ -226,4 +226,7 @@
     <string name="details_hands_free_body">Keep listening after each answer until you go quiet.</string>
     <string name="details_speech_rate">Voice speed</string>
     <string name="details_voice_note">Wake word and hands-free use the microphone between turns, so the battery drains faster.</string>
+    <string name="home_transcript">Transcript</string>
+    <string name="home_avatar_note">Keep the avatar floating over other apps</string>
+    <string name="details_avatar_choice">Avatar</string>
 </resources>

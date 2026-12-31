@@ -226,4 +226,7 @@
     <string name="details_hands_free_body">答えのあとも、静かになるまで続けて聞きます。</string>
     <string name="details_speech_rate">読み上げの速さ</string>
     <string name="details_voice_note">ウェイクワードとハンズフリーは会話の間もマイクを使うため、電池を多く消費します。</string>
+    <string name="home_transcript">やりとり</string>
+    <string name="home_avatar_note">アバターを他のアプリの上に浮かせる</string>
+    <string name="details_avatar_choice">アバター</string>
 </resources>

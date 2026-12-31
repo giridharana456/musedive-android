@@ -105,11 +105,11 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
                     val violet by app.prefs.violet.collectAsState()
                     Toggle(stringResource(R.string.details_violet), violet, app.prefs::setViolet)
                     val avatarStyle by app.prefs.avatar.collectAsState()
-                    Row(Modifier.fillMaxWidth().padding(vertical = Space.xs), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                        Key(stringResource(R.string.details_avatar_orb), { app.prefs.setAvatarStyle("orb") }, fill = if (avatarStyle == "orb") Signal.hero else null)
-                        Key(stringResource(R.string.details_avatar_robot), { app.prefs.setAvatarStyle("robot") }, fill = if (avatarStyle == "robot") Signal.hero else null)
-                        Key(stringResource(R.string.details_avatar_nix), { app.prefs.setAvatarStyle("nix") }, fill = if (avatarStyle == "nix") Signal.hero else null)
-                        Key(stringResource(R.string.details_avatar_pixel), { app.prefs.setAvatarStyle("pixel") }, fill = if (avatarStyle == "pixel") Signal.hero else null)
+                    val avatarIds = listOf("orb", "robot", "nix", "pixel")
+                    val avatarNames = listOf(R.string.details_avatar_orb, R.string.details_avatar_robot, R.string.details_avatar_nix, R.string.details_avatar_pixel)
+                    Text(stringResource(R.string.details_avatar_choice), style = MuseType.note)
+                    Segmented(avatarNames.map { stringResource(it) }, avatarIds.indexOf(avatarStyle).coerceAtLeast(0)) {
+                        app.prefs.setAvatarStyle(avatarIds[it])
                     }
                 }
                 SectionHeading("03", stringResource(R.string.details_voice))
@@ -199,15 +199,7 @@ private fun SetupLamp(label: Int, ok: Boolean) {
 }
 
 @Composable
-private fun Toggle(label: String, checked: Boolean, change: (Boolean) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = change).padding(vertical = Space.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(label, Modifier.weight(1f), style = MuseType.note)
-        Switch(checked, onCheckedChange = null)
-    }
-}
+private fun Toggle(label: String, checked: Boolean, change: (Boolean) -> Unit) = SwitchRow(label, checked, change)
 
 /** The speeds offered for spoken replies, and which one a stored value is closest to. */
 internal object SpeechRate {

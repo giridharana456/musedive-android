@@ -64,12 +64,15 @@ object WakeWord {
     private fun opensWord(speech: String, at: Int): Boolean = at == 0 || speech[at - 1] == ' '
 
     /**
-     * Equal, or one edit apart. Short words must match exactly ("hey" is too easy to confuse with "hay"/"they"),
-     * longer ones may lose, gain or swap one letter ("muse" heard as "mouse" or "moose").
+     * Equal, or one edit apart when the words start alike: "muse" may be heard as "mouse", "nix" as "nixx",
+     * but "hey" never matches "they" and "muse" never matches "fuse".
      */
     private fun near(wanted: String, got: String): Boolean {
         if (wanted == got) return true
-        if (wanted.length < 4 || got.length < 4) return false
+        // One edit is tolerated only when the words start alike: "muse" heard as "mouse" yes, as "fuse" no;
+        // short names ("nix") still get their doubled or lost last letter ("nixx", "ni") forgiven.
+        if (wanted.length < 3 || got.length < 3) return false
+        if (wanted.first() != got.first()) return false
         if (kotlin.math.abs(wanted.length - got.length) > 1) return false
         return distance(wanted, got) <= 1
     }
