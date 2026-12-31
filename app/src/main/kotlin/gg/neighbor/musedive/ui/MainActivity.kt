@@ -12,6 +12,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -23,8 +25,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import gg.neighbor.musedive.R
 import gg.neighbor.musedive.museDive
+import gg.neighbor.musedive.ui.theme.Key
 import gg.neighbor.musedive.ui.theme.LocalPalette
+import gg.neighbor.musedive.ui.theme.Signal
 import gg.neighbor.musedive.ui.theme.MuseDiveTheme
 
 /** The app's one activity: setup until the essentials are done, then home, details and pairing. */
@@ -92,4 +98,21 @@ private fun Root(resumes: Int) {
             onPair = openPair, onSetup = { screen = Screen.SETUP })
         Screen.PAIRING -> PairingScreen(onBack = { screen = returnTo })
     }
+    ApprovalPrompt()
+}
+
+/** The owner's yes or no for a guarded tap or text while Muse works (ActionGuard). */
+@Composable
+private fun ApprovalPrompt() {
+    val context = LocalContext.current
+    val app = context.museDive
+    val pending by app.status.approval.collectAsState()
+    val request = pending ?: return
+    AlertDialog(
+        onDismissRequest = { app.approvals.answer(false) },
+        title = { Text(stringResource(R.string.approval_title)) },
+        text = { Text(stringResource(R.string.approval_body, request.summary)) },
+        confirmButton = { Key(stringResource(R.string.approval_allow), { app.approvals.answer(true) }, fill = Signal.done) },
+        dismissButton = { Key(stringResource(R.string.approval_deny), { app.approvals.answer(false) }, fill = Signal.stop) },
+    )
 }

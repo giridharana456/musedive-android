@@ -5,6 +5,7 @@ package gg.neighbor.musedive
 
 import android.content.Context
 import java.util.UUID
+import gg.neighbor.musedive.core.command.ActionGuard
 import gg.neighbor.musedive.core.command.OwnerPolicy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -135,6 +136,20 @@ class AppPrefs(context: Context) {
         speechRateOn.value = rate
     }
 
+    private val guardOn = MutableStateFlow(prefs.getBoolean(GUARD, false))
+    /** Ask the owner before a tap or typed text that names money, an order or a deletion (ActionGuard). */
+    val guardEnabled: StateFlow<Boolean> = guardOn.asStateFlow()
+
+    fun setGuardEnabled(value: Boolean) {
+        prefs.edit().putBoolean(GUARD, value).apply()
+        guardOn.value = value
+    }
+
+    /** Words that trigger the guard, comma separated (ActionGuard.parseWords reads them). */
+    var guardWords: String
+        get() = prefs.getString(GUARD_WORDS, null)?.ifBlank { null } ?: ActionGuard.DEFAULT_WORDS.joinToString(", ")
+        set(value) = prefs.edit().putString(GUARD_WORDS, value).apply()
+
     private companion object {
         const val CAPTIONS = "captions"
         const val AVATAR = "avatar_style"
@@ -155,6 +170,8 @@ class AppPrefs(context: Context) {
         const val DEFAULT_WAKE_PHRASE = "hey muse"
         const val HANDS_FREE = "hands_free"
         const val SPEECH_RATE = "speech_rate"
+        const val GUARD = "guard_enabled"
+        const val GUARD_WORDS = "guard_words"
         const val MIN_SPEECH_RATE = 0.5f
         const val MAX_SPEECH_RATE = 2f
     }

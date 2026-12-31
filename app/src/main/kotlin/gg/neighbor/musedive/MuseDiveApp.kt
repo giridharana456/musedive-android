@@ -8,6 +8,7 @@ import android.content.Context
 import gg.neighbor.musedive.core.command.CommandTrace
 import gg.neighbor.musedive.core.cue.TalkPhase
 import gg.neighbor.musedive.cue.Notifications
+import gg.neighbor.musedive.link.ApprovalGate
 import gg.neighbor.musedive.link.PairingStore
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -16,6 +17,7 @@ class MuseDiveApp : Application() {
     val prefs by lazy { AppPrefs(this) }
     val pairing by lazy { PairingStore(this) }
     val status = AppStatus()
+    val approvals by lazy { ApprovalGate(status) }
 
     override fun onCreate() {
         super.onCreate()
@@ -48,7 +50,12 @@ class AppStatus {
     val banner = MutableStateFlow<Finish?>(null)
     val appInFront = MutableStateFlow(false)
     val trace = CommandTrace()
+    /** A guarded action waits for the owner's answer on the app screen. */
+    val approval = MutableStateFlow<Approval?>(null)
 }
+
+/** One guarded action waiting for Allow or Deny; [summary] names only the tapped label or text and the word it matched. */
+data class Approval(val id: Int, val summary: String)
 
 /** How Muse's work on the phone ended, as the in-app notice shows it. */
 data class Finish(val ok: Boolean, val title: String, val body: String)

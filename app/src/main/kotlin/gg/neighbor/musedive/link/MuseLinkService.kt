@@ -19,6 +19,7 @@ import gg.neighbor.musedive.AppStatus
 import gg.neighbor.musedive.BuildConfig
 import gg.neighbor.musedive.a11y.AccessibilityPhone
 import gg.neighbor.musedive.a11y.AndroidClock
+import gg.neighbor.musedive.core.command.ActionGuard
 import gg.neighbor.musedive.core.command.OwnerPolicy
 import gg.neighbor.musedive.core.cue.TalkPhase
 import gg.neighbor.musedive.core.command.PhoneDispatcher
@@ -44,6 +45,11 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
 
 /**
  * Holds the gadget link to the owner's Muse while the owner has pressed Start (DESIGN.md 12): the connection with
@@ -81,6 +87,8 @@ class MuseLinkService : Service() {
             upload = ::upload,
             listener = work,
             trace = app.status.trace,
+            guard = { ActionGuard(app.prefs.guardEnabled.value, ActionGuard.parseWords(app.prefs.guardWords)) },
+            approve = { reason -> app.approvals.ask(reason) },
         )
         talk = TalkController(
             this, scope, { connection?.session }, { connection?.record?.nodeId }, work::replied,
@@ -104,7 +112,7 @@ class MuseLinkService : Service() {
         scope.launch {
             combine(app.prefs.policy, app.prefs.agreed) { policy, agreed -> policy.paused || !agreed }
                 .distinctUntilChanged()
-                .collect { paused -> if (paused) dispatcher.stopAll() }
+                .collect { paused -> if (paused) { app.approvals.cancel(); dispatcher.stopAll() } }
         }
         scope.launch {
             while (isActive) {
@@ -149,11 +157,25 @@ class MuseLinkService : Service() {
         runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network) }
         wake?.close()
         talk.shutdown()
+        app.approvals.cancel()
         dispatcher.stopAll()
         scope.cancel()
         app.status.link.value = AppStatus.Link.Off
         getSystemService(NotificationManager::class.java).cancel(Notifications.ID_WORK)
         super.onDestroy()
+    }
+
+    /**
+     * One-tap local phone actions from the app screen (Home, Back, Scroll down): the same dispatcher and owner
+     * rules as Muse's commands, without a round trip through Muse — DeftHand-style replay, kept to three keys.
+     */
+    fun quick(command: String, params: JsonObject, answer: (Boolean, String?) -> Unit) {
+        scope.launch {
+            val result = dispatcher.handle(command, params)
+            val ok = (result["ok"] as? JsonPrimitive)?.booleanOrNull == true
+            val error = (result["error"] as? JsonPrimitive)?.contentOrNull
+            withContext(Dispatchers.Main) { answer(ok, error) }
+        }
     }
 
     /** Starts the link again with a newly imported pairing. */

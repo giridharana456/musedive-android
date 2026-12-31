@@ -39,6 +39,10 @@ class PhoneDispatcher(
     upload: suspend (ByteArray) -> String? = { null },
     private val listener: CommandListener = CommandListener.None,
     val trace: CommandTrace = CommandTrace(),
+    /** Word-based safety gate (allow / confirm), off by default. */
+    private val guard: () -> ActionGuard = { ActionGuard.OFF },
+    /** Asks the owner about a guarded action; false (the default) refuses it. */
+    private val approve: suspend (reason: String) -> Boolean = { false },
 ) {
     private val gate = CommandGate()
     private val results = ActionResults(phone, clock, owner)
@@ -58,7 +62,7 @@ class PhoneDispatcher(
             return done(command, arrived, fail("another phone action is still running (queue timeout)"))
         }
         val result = try {
-            notAllowed(command) ?: stoppable { perform(command, Params(params), arrived) }
+            notAllowed(command) ?: guarded(command, params) ?: stoppable { perform(command, Params(params), arrived) }
         } finally {
             gate.leave()
         }
@@ -91,6 +95,13 @@ class PhoneDispatcher(
         val leaves = command == "phone.home" || command == "phone.back" || command == "phone.open"
         if (!leaves && policy.blocksAny(phone.visiblePackages())) return fail(ActionCommands.BLOCKED)
         return null
+    }
+
+    /** A guarded tap or text waits for the owner's yes; null means go ahead. */
+    private suspend fun guarded(command: String, params: JsonObject): JsonObject? {
+        val verdict = guard().check(command, params)
+        if (verdict !is ActionGuard.Verdict.Confirm) return null
+        return if (approve(verdict.reason)) null else fail(NOT_APPROVED)
     }
 
     private suspend fun stoppable(work: suspend () -> JsonObject): JsonObject = coroutineScope {
@@ -148,5 +159,6 @@ class PhoneDispatcher(
 
     companion object {
         const val NOT_READY = "Android not ready: turn on MuseDive in Settings > Accessibility"
+        const val NOT_APPROVED = "not approved by the owner"
     }
 }

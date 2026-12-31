@@ -34,10 +34,12 @@ import gg.neighbor.musedive.AppStatus
 import gg.neighbor.musedive.BuildConfig
 import gg.neighbor.musedive.R
 import gg.neighbor.musedive.a11y.AppLauncher
+import gg.neighbor.musedive.core.command.CommandStats
 import gg.neighbor.musedive.cue.Notifications
 import gg.neighbor.musedive.link.MuseLinkService
 import gg.neighbor.musedive.museDive
 import gg.neighbor.musedive.ui.theme.ActionRow
+import gg.neighbor.musedive.ui.theme.BorderedCard
 import gg.neighbor.musedive.ui.theme.Key
 import gg.neighbor.musedive.ui.theme.LocalPalette
 import gg.neighbor.musedive.ui.theme.Module
@@ -138,7 +140,17 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
                     }
                     Text(stringResource(R.string.details_voice_note), style = MuseType.small, color = LocalPalette.current.ink2)
                 }
-                SectionHeading("04", stringResource(R.string.details_setup))
+                SectionHeading("04", stringResource(R.string.details_guard))
+                Module {
+                    val guardOn by app.prefs.guardEnabled.collectAsState()
+                    SwitchRow(stringResource(R.string.details_guard_enable), guardOn, app.prefs::setGuardEnabled,
+                        description = stringResource(R.string.details_guard_body))
+                    var guardWords by remember { mutableStateOf(app.prefs.guardWords) }
+                    InputField(guardWords, { guardWords = it; app.prefs.guardWords = it },
+                        label = stringResource(R.string.details_guard_words), placeholder = "pay, buy, delete")
+                    Text(stringResource(R.string.details_guard_note), style = MuseType.small, color = LocalPalette.current.ink2)
+                }
+                SectionHeading("05", stringResource(R.string.details_setup))
                 Module {
                     SetupLamp(R.string.setup_accessibility, setup.accessibility)
                     SetupLamp(R.string.setup_mic, setup.microphone)
@@ -150,14 +162,24 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
                     if (setup.paired) Key(stringResource(R.string.details_forget), { confirm = true })
                 }
                 if (hasTurn) {
-                    SectionHeading("05", stringResource(R.string.details_last_turn))
+                    SectionHeading("06", stringResource(R.string.details_last_turn))
                     Module {
                         if (heard.isNotBlank()) Text(stringResource(R.string.home_you, heard))
                         if (reply.isNotBlank()) Text(stringResource(R.string.home_muse, reply))
                     }
                 }
-                SectionHeading(if (hasTurn) "06" else "05", stringResource(R.string.details_commands))
-                if (trace.isEmpty()) Text(stringResource(R.string.details_no_commands), style = MuseType.note)
+                SectionHeading(if (hasTurn) "07" else "06", stringResource(R.string.details_commands))
+                val stats = remember(trace) { CommandStats.of(trace) }
+                if (stats.total == 0) {
+                    Text(stringResource(R.string.details_no_commands), style = MuseType.note)
+                } else {
+                    BorderedCard {
+                        Text(stringResource(R.string.details_stats_summary, stats.total, stats.ok, stats.failed, stats.avgMs), style = MuseType.note)
+                        stats.top?.let { top ->
+                            Text(stringResource(R.string.details_stats_top, top, stats.topCount), style = MuseType.small, color = LocalPalette.current.ink2)
+                        }
+                    }
+                }
             }
             items(trace) { entry ->
                 Text(
@@ -167,7 +189,7 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
                 )
             }
             item {
-                SectionHeading(if (hasTurn) "07" else "06", stringResource(R.string.details_blocked))
+                SectionHeading(if (hasTurn) "08" else "07", stringResource(R.string.details_blocked))
                 Text(stringResource(R.string.details_blocked_body), style = MuseType.note)
             }
             items(apps, key = { it.packageName + "/" + it.label }) { launcher ->

@@ -229,4 +229,21 @@
     <string name="home_transcript">やりとり</string>
     <string name="home_avatar_note">アバターを他のアプリの上に浮かせる</string>
     <string name="details_avatar_choice">アバター</string>
+    <string name="home_quick">クイック操作</string>
+    <string name="quick_home">ホーム</string>
+    <string name="quick_back">戻る</string>
+    <string name="quick_scroll">下にスクロール</string>
+    <string name="quick_done">完了</string>
+    <string name="quick_failed">操作に失敗しました</string>
+    <string name="details_guard">アクションガード</string>
+    <string name="details_guard_enable">危険な操作の前に確認する</string>
+    <string name="details_guard_body">Muse が支払い・購入・削除などのガード語を含むタップや入力をする前に確認します。</string>
+    <string name="details_guard_words">ガード語</string>
+    <string name="details_guard_note">ガードがオンの間、対象の操作はアプリ画面上での回答を最大45秒待ち、回答がなければ拒否されます。</string>
+    <string name="approval_title">この操作を許可しますか？</string>
+    <string name="approval_body">Muse は次を実行しようとしています: %1$s</string>
+    <string name="approval_allow">許可</string>
+    <string name="approval_deny">拒否</string>
+    <string name="details_stats_summary">最近 %1$d 件 · 成功 %2$d · 失敗 %3$d · 平均 %4$d ms</string>
+    <string name="details_stats_top">最多: %1$s（%2$d 回）</string>
 </resources>

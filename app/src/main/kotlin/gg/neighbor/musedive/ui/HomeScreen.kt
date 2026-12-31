@@ -34,6 +34,8 @@ import gg.neighbor.musedive.museDive
 import gg.neighbor.musedive.talk.TalkTrigger
 import gg.neighbor.musedive.ui.home.*
 import gg.neighbor.musedive.ui.theme.*
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.coroutines.delay
 
 @Composable
@@ -64,6 +66,21 @@ fun HomeScreen(setup: SetupState, onDetails: () -> Unit, onSetup: () -> Unit, on
         stopSpeech = { MuseLinkService.instance?.talk?.stopSpeech() },
         quit = { MuseLinkService.quit(context) }, toggle = { app.prefs.setAvatar(!resident) },
         transcript = if (captions) listOf(heard, reply).filter { it.isNotBlank() }.joinToString("\n") else "",
+        quickEnabled = link === gg.neighbor.musedive.AppStatus.Link.Ready && !policy.paused && running &&
+            phase == gg.neighbor.musedive.core.cue.TalkPhase.IDLE,
+        quick = { kind ->
+            val (command, params) = when (kind) {
+                "home" -> "phone.home" to JsonObject(emptyMap())
+                "back" -> "phone.back" to JsonObject(emptyMap())
+                else -> "phone.swipe" to JsonObject(mapOf("direction" to JsonPrimitive("down")))
+            }
+            val answer = { ok: Boolean, error: String? ->
+                val text = if (ok) context.getString(R.string.quick_done) else error ?: context.getString(R.string.quick_failed)
+                android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
+            }
+            val service = MuseLinkService.instance
+            if (service == null) answer(false, null) else service.quick(command, params, answer)
+        },
         press = {
         when (home.primary) {
             Primary.TALK, Primary.SEND -> TalkTrigger.press(context)
@@ -80,6 +97,7 @@ fun HomeScreen(setup: SetupState, onDetails: () -> Unit, onSetup: () -> Unit, on
 internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, details: () -> Unit, press: () -> Unit,
     resident: Boolean = true, toggle: () -> Unit = {}, transcript: String = "", quit: () -> Unit = {},
     speaking: Boolean = false, replay: () -> Unit = {}, stopSpeech: () -> Unit = {}, avatarStyle: String = "orb",
+    quickEnabled: Boolean = false, quick: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     val waiting = home.primary == Primary.TALK && !home.talking
@@ -144,6 +162,18 @@ internal fun HomePanel(home: HomeModel, banner: Finish?, dismiss: () -> Unit, de
                         Badge(modeWord(home.look), tone = if (home.problem) Signal.stop else accent)
                         Text(stringResource(home.phase), Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
                             color = ink, style = MuseType.phase, textAlign = TextAlign.Start)
+                    }
+                    // One-tap local actions: the same dispatcher as Muse's commands, without a turn.
+                    if (quickEnabled) {
+                        BorderedCard(Modifier.padding(top = Space.l)) {
+                            Text(stringResource(R.string.home_quick), style = MuseType.mono, color = palette.ink2)
+                            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.s),
+                                verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                                Key(stringResource(R.string.quick_home), { quick("home") })
+                                Key(stringResource(R.string.quick_back), { quick("back") })
+                                Key(stringResource(R.string.quick_scroll), { quick("down") })
+                            }
+                        }
                     }
                     if (transcript.isNotEmpty()) {
                         BorderedCard(Modifier.padding(top = Space.l)) {
