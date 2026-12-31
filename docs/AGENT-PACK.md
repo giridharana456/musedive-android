@@ -43,3 +43,13 @@ DSH Mobile (the DeepSeek Harness port shown on Bilibili) keeps a floating card w
 time while an agent works. The MuseDive chat bubble now shows the same: while Muse works the status line reads
 "Working · N steps · 0:12" and ticks once a second, so the owner can see at a glance how long the job has run
 from another app. Original Kotlin; no code reused.
+
+## Pack 3 — task-wide allow and edge-hugging bubble
+
+Ideas read from the Bilibili phone-agent roundup (Mika 0.1.57: "allow the same action once for the whole task";
+DSH-Mobile / DSH-Go: floating card that sticks to the screen edge and a progress island).
+
+- **Allow all this task** (Mika): the guard dialog and the floating bubble get a second yes — Allow all. Guarded
+  taps and text then run without asking until the task ends; Stop, Pause, lock, disconnect or a new task forgets it.
+  `ApprovalGate.answerAll()/resetTask()`, unit test `ApprovalGateTest`.
+- **Edge-hugging bubble** (DSH-Mobile): after a drag the chat bubble slides to the nearer side and stays there.

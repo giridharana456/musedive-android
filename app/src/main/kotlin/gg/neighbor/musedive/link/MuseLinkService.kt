@@ -120,7 +120,7 @@ class MuseLinkService : Service() {
         scope.launch {
             combine(app.prefs.policy, app.prefs.agreed) { policy, agreed -> policy.paused || !agreed }
                 .distinctUntilChanged()
-                .collect { paused -> if (paused) { app.approvals.cancel(); dispatcher.stopAll() } }
+                .collect { paused -> if (paused) { app.approvals.cancel(); app.approvals.resetTask(); dispatcher.stopAll() } }
         }
         scope.launch {
             while (isActive) {
@@ -164,6 +164,7 @@ class MuseLinkService : Service() {
         wake?.close()
         talk.shutdown()
         app.approvals.cancel()
+        app.approvals.resetTask()
         dispatcher.stopAll()
         scope.cancel()
         app.status.link.value = AppStatus.Link.Off
@@ -186,6 +187,8 @@ class MuseLinkService : Service() {
 
     /** The owner takes over: stop every running command and close the work notice (Home Stop and bubble Stop). */
     fun stopWork() {
+        app.approvals.cancel()
+        app.approvals.resetTask()
         dispatcher.stopAll()
         work.stopped()
     }

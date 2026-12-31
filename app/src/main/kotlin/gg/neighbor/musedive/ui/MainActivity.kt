@@ -9,7 +9,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.AlertDialog
@@ -25,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import gg.neighbor.musedive.R
 import gg.neighbor.musedive.museDive
@@ -112,7 +115,13 @@ private fun ApprovalPrompt() {
         onDismissRequest = { app.approvals.answer(false) },
         title = { Text(stringResource(R.string.approval_title)) },
         text = { Text(stringResource(R.string.approval_body, request.summary)) },
-        confirmButton = { Key(stringResource(R.string.approval_allow), { app.approvals.answer(true) }, fill = Signal.done) },
+        confirmButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Key(stringResource(R.string.approval_allow_task),
+                    { app.approvals.answerAll() }, fill = Signal.done)
+                Key(stringResource(R.string.approval_allow), { app.approvals.answer(true) }, fill = Signal.done)
+            }
+        },
         dismissButton = { Key(stringResource(R.string.approval_deny), { app.approvals.answer(false) }, fill = Signal.stop) },
     )
 }

@@ -292,6 +292,13 @@ internal class MuseChatBubble(private val service: PilotAccessibilityService) : 
         if (parent != null) runCatching { wm.updateViewLayout(this, params) }
     }
 
+    /** After a drag, slide to the nearer side and stick there (DSH-Mobile's edge-hugging bubble). */
+    private fun snapToEdge() {
+        fx = if (fx < .5f) 0f else 1f
+        position.edit().putFloat("x", fx).apply()
+        place()
+    }
+
     private var x0 = 0f
     private var y0 = 0f
     private var moving = false
@@ -320,6 +327,7 @@ internal class MuseChatBubble(private val service: PilotAccessibilityService) : 
                 lastTouch = SystemClock.uptimeMillis()
                 if (moving) {
                     moving = false
+                    snapToEdge()
                     scheduleCollapse()
                 } else tap(event.x, event.y)
             }
@@ -361,6 +369,9 @@ internal class MuseChatBubble(private val service: PilotAccessibilityService) : 
         if (ap != null) {
             list += BtnSpec(service.getString(R.string.bubble_allow), cAllow, Color.WHITE, 0) {
                 app.approvals.answer(true)
+            }
+            list += BtnSpec(service.getString(R.string.bubble_allow_all), cKey, cAllow, cAllow) {
+                app.approvals.answerAll()
             }
             list += BtnSpec(service.getString(R.string.bubble_deny), cStop, Color.WHITE, 0) {
                 app.approvals.answer(false)

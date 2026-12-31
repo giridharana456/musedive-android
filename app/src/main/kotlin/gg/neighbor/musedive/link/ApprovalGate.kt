@@ -22,8 +22,10 @@ class ApprovalGate(private val status: AppStatus) {
     private val ids = AtomicInteger(0)
     private val lock = Any()
     private var waiting: Pending? = null
+    private var trusted = false
 
     suspend fun ask(reason: String): Boolean {
+        synchronized(lock) { if (trusted) return true }
         val pending = Pending(ids.incrementAndGet(), reason)
         synchronized(lock) {
             waiting?.answer?.complete(false)
@@ -43,6 +45,25 @@ class ApprovalGate(private val status: AppStatus) {
             p
         }
         pending.answer.complete(allow)
+    }
+
+    /**
+     * The owner chose "Allow all this task": guarded actions run without asking until the task is stopped,
+     * paused, locked or the link is gone (Mika's allow-until-task-end).
+     */
+    fun answerAll() {
+        val pending = synchronized(lock) {
+            trusted = true
+            val p = waiting
+            clear()
+            p
+        }
+        pending?.answer?.complete(true)
+    }
+
+    /** A new task (or a stop, pause or lock) forgets the task-wide allow. */
+    fun resetTask() {
+        synchronized(lock) { trusted = false }
     }
 
     /** Paused, stopped, disconnected or quit: no guarded action waits any longer. */

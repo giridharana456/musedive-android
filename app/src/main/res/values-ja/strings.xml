@@ -265,4 +265,6 @@
     <string name="details_stop_lock_body">画面をロックするとMuseDiveの作業を停止します。</string>
     <string name="bubble_status_steps_time">作業中 · %1$d ステップ · %2$s</string>
     <string name="bubble_status_working_time">作業中 · %1$s</string>
+    <string name="approval_allow_task">このタスク中すべて許可</string>
+    <string name="bubble_allow_all">すべて許可</string>
 </resources>

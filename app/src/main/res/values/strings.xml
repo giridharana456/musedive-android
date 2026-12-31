@@ -265,4 +265,6 @@
     <string name="details_stop_lock_body">Locking the phone stops whatever Muse is doing, like phone agents that keep control from other apps.</string>
     <string name="bubble_status_steps_time">Working · %1$d steps · %2$s</string>
     <string name="bubble_status_working_time">Working · %1$s</string>
+    <string name="approval_allow_task">Allow all this task</string>
+    <string name="bubble_allow_all">Allow all</string>
 </resources>
