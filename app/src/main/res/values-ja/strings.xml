@@ -263,4 +263,6 @@
     <string name="bubble_status_speaking">読み上げ中</string>
     <string name="details_stop_lock">ロック時に停止</string>
     <string name="details_stop_lock_body">画面をロックするとMuseDiveの作業を停止します。</string>
+    <string name="bubble_status_steps_time">作業中 · %1$d ステップ · %2$s</string>
+    <string name="bubble_status_working_time">作業中 · %1$s</string>
 </resources>

@@ -115,6 +115,13 @@ internal class MuseChatBubble(private val service: PilotAccessibilityService) : 
     )
     private class BtnSpec(val label: String, val fill: Int, val text: Int, val outline: Int, val onTap: () -> Unit)
 
+    private var tickerOn = false
+    private val ticker = object : Runnable {
+        override fun run() {
+            invalidate()
+            if (tickerOn) main.postDelayed(this, 1_000L)
+        }
+    }
     private val autoCollapse = Runnable {
         if (approval == null) {
             if (SystemClock.uptimeMillis() - lastTouch < AUTO_COLLAPSE_MS) scheduleCollapse() else setExpanded(false)
@@ -206,12 +213,19 @@ internal class MuseChatBubble(private val service: PilotAccessibilityService) : 
             applySize()
             runCatching { wm.addView(this, params) }
         }
+        if (w != tickerOn) {
+            tickerOn = w
+            main.removeCallbacks(ticker)
+            if (w) main.postDelayed(ticker, 1_000L)
+        }
         requestLayout()
         invalidate()
     }
 
     private fun hide() {
         main.removeCallbacks(autoCollapse)
+        tickerOn = false
+        main.removeCallbacks(ticker)
         if (parent != null) runCatching { wm.removeViewImmediate(this) }
         expanded = false
         blocks = emptyList()
@@ -370,10 +384,16 @@ internal class MuseChatBubble(private val service: PilotAccessibilityService) : 
         return list
     }
 
+    private fun elapsed(): String {
+        if (!working || workStart == Long.MAX_VALUE) return ""
+        val secs = ((SystemClock.uptimeMillis() - workStart) / 1_000L).coerceAtLeast(0)
+        return "%d:%02d".format(secs / 60, secs % 60)
+    }
+
     private fun statusText(): String = when {
         approval != null -> service.getString(R.string.bubble_status_ok)
-        working && steps > 0 -> service.getString(R.string.bubble_status_steps, steps)
-        working -> service.getString(R.string.bubble_status_working)
+        working && steps > 0 -> service.getString(R.string.bubble_status_steps_time, steps, elapsed())
+        working -> service.getString(R.string.bubble_status_working_time, elapsed())
         speaking -> service.getString(R.string.bubble_status_speaking)
         else -> ""
     }

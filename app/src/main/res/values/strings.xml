@@ -263,4 +263,6 @@
     <string name="bubble_status_speaking">Speaking</string>
     <string name="details_stop_lock">Stop when the phone locks</string>
     <string name="details_stop_lock_body">Locking the phone stops whatever Muse is doing, like phone agents that keep control from other apps.</string>
+    <string name="bubble_status_steps_time">Working · %1$d steps · %2$s</string>
+    <string name="bubble_status_working_time">Working · %1$s</string>
 </resources>

@@ -36,3 +36,10 @@ Two more phone-agent repos surfaced by the same Bilibili search were cloned and 
 
 The bubble reads only `AppStatus` (heard text, reply, step count, approval summary) and never the screen. Aries-AI's
 virtual-display and screenshot-cache ideas need Shizuku/virtual screens and were not applicable.
+
+## Pack 2.1 — elapsed time in the bubble
+
+DSH Mobile (the DeepSeek Harness port shown on Bilibili) keeps a floating card with the conversation and elapsed
+time while an agent works. The MuseDive chat bubble now shows the same: while Muse works the status line reads
+"Working · N steps · 0:12" and ticks once a second, so the owner can see at a glance how long the job has run
+from another app. Original Kotlin; no code reused.
