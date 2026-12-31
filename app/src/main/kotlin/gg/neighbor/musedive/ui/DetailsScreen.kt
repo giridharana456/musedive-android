@@ -39,13 +39,17 @@ import gg.neighbor.musedive.link.MuseLinkService
 import gg.neighbor.musedive.museDive
 import gg.neighbor.musedive.ui.theme.ActionRow
 import gg.neighbor.musedive.ui.theme.Key
+import gg.neighbor.musedive.ui.theme.LocalPalette
 import gg.neighbor.musedive.ui.theme.Module
 import gg.neighbor.musedive.ui.theme.MuseType
 import gg.neighbor.musedive.ui.theme.PageTop
 import gg.neighbor.musedive.ui.theme.SectionHeading
 import gg.neighbor.musedive.ui.theme.Signal
 import gg.neighbor.musedive.ui.theme.Space
+import gg.neighbor.musedive.ui.theme.InputField
+import gg.neighbor.musedive.ui.theme.Segmented
 import gg.neighbor.musedive.ui.theme.StatusRow
+import gg.neighbor.musedive.ui.theme.SwitchRow
 
 @Composable
 fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onSetup: () -> Unit) {
@@ -108,7 +112,33 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
                         Key(stringResource(R.string.details_avatar_pixel), { app.prefs.setAvatarStyle("pixel") }, fill = if (avatarStyle == "pixel") Signal.hero else null)
                     }
                 }
-                SectionHeading("03", stringResource(R.string.details_setup))
+                SectionHeading("03", stringResource(R.string.details_voice))
+                Module {
+                    val wakeOn by app.prefs.wakeEnabled.collectAsState()
+                    val handsFreeOn by app.prefs.handsFree.collectAsState()
+                    val rate by app.prefs.speechRate.collectAsState()
+                    var phrase by remember { mutableStateOf(app.prefs.wakePhrase) }
+                    SwitchRow(
+                        stringResource(R.string.details_wake_word), wakeOn, app.prefs::setWakeEnabled,
+                        description = stringResource(R.string.details_wake_word_body),
+                    )
+                    InputField(
+                        phrase,
+                        { phrase = it; app.prefs.wakePhrase = it },
+                        label = stringResource(R.string.details_wake_phrase),
+                        placeholder = "hey muse",
+                    )
+                    SwitchRow(
+                        stringResource(R.string.details_hands_free), handsFreeOn, app.prefs::setHandsFree,
+                        description = stringResource(R.string.details_hands_free_body),
+                    )
+                    Text(stringResource(R.string.details_speech_rate), style = MuseType.note)
+                    Segmented(SpeechRate.speeds.indices.map { SpeechRate.label(it) }, SpeechRate.index(rate)) {
+                        app.prefs.setSpeechRate(SpeechRate.speeds[it])
+                    }
+                    Text(stringResource(R.string.details_voice_note), style = MuseType.small, color = LocalPalette.current.ink2)
+                }
+                SectionHeading("04", stringResource(R.string.details_setup))
                 Module {
                     SetupLamp(R.string.setup_accessibility, setup.accessibility)
                     SetupLamp(R.string.setup_mic, setup.microphone)
@@ -120,13 +150,13 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
                     if (setup.paired) Key(stringResource(R.string.details_forget), { confirm = true })
                 }
                 if (hasTurn) {
-                    SectionHeading("04", stringResource(R.string.details_last_turn))
+                    SectionHeading("05", stringResource(R.string.details_last_turn))
                     Module {
                         if (heard.isNotBlank()) Text(stringResource(R.string.home_you, heard))
                         if (reply.isNotBlank()) Text(stringResource(R.string.home_muse, reply))
                     }
                 }
-                SectionHeading(if (hasTurn) "05" else "04", stringResource(R.string.details_commands))
+                SectionHeading(if (hasTurn) "06" else "05", stringResource(R.string.details_commands))
                 if (trace.isEmpty()) Text(stringResource(R.string.details_no_commands), style = MuseType.note)
             }
             items(trace) { entry ->
@@ -137,7 +167,7 @@ fun DetailsScreen(setup: SetupState, onBack: () -> Unit, onPair: () -> Unit, onS
                 )
             }
             item {
-                SectionHeading(if (hasTurn) "06" else "05", stringResource(R.string.details_blocked))
+                SectionHeading(if (hasTurn) "07" else "06", stringResource(R.string.details_blocked))
                 Text(stringResource(R.string.details_blocked_body), style = MuseType.note)
             }
             items(apps, key = { it.packageName + "/" + it.label }) { launcher ->
@@ -177,4 +207,11 @@ private fun Toggle(label: String, checked: Boolean, change: (Boolean) -> Unit) {
         Text(label, Modifier.weight(1f), style = MuseType.note)
         Switch(checked, onCheckedChange = null)
     }
+}
+
+/** The speeds offered for spoken replies, and which one a stored value is closest to. */
+internal object SpeechRate {
+    val speeds = listOf(0.8f, 1.0f, 1.25f, 1.5f)
+    fun label(index: Int): String = if (speeds[index] == 1f) "1×" else "${speeds[index]}×".replace(".0×", "×")
+    fun index(rate: Float): Int = speeds.indices.minByOrNull { kotlin.math.abs(speeds[it] - rate) } ?: 1
 }

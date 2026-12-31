@@ -9,3 +9,4 @@ Purpose: design and reference documents for MuseDive for Android.
 | `DESIGN.md` | Architecture, protocol port plan, command mapping, accessibility, talking, pairing, onboarding, risks |
 | `API-REFERENCE.md` | The tools this phone offers Muse: parameters, results, errors |
 | `STRUCTURE.md` | One line per top-level folder |
+| `VOICE-PACK.md` | Fork addition: wake word, hands-free chat, voice speed, shadcn/Radix-style controls |

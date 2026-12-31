@@ -100,6 +100,41 @@ class AppPrefs(context: Context) {
         _agreed.value = agreed
     }
 
+    private val wakeOn = MutableStateFlow(prefs.getBoolean(WAKE, false))
+    /** Listen for the wake phrase while the link holds the microphone. */
+    val wakeEnabled: StateFlow<Boolean> = wakeOn.asStateFlow()
+
+    fun setWakeEnabled(value: Boolean) {
+        prefs.edit().putBoolean(WAKE, value).apply()
+        wakeOn.value = value
+    }
+
+    /** The phrase that starts a turn without a tap. */
+    var wakePhrase: String
+        get() = prefs.getString(WAKE_PHRASE, null)?.trim()?.ifEmpty { null } ?: DEFAULT_WAKE_PHRASE
+        set(value) {
+            prefs.edit().putString(WAKE_PHRASE, value.trim().ifEmpty { DEFAULT_WAKE_PHRASE }).apply()
+        }
+
+    private val handsFreeOn = MutableStateFlow(prefs.getBoolean(HANDS_FREE, false))
+    /** After Muse answers, listen again without a press until the owner goes quiet. */
+    val handsFree: StateFlow<Boolean> = handsFreeOn.asStateFlow()
+
+    fun setHandsFree(value: Boolean) {
+        prefs.edit().putBoolean(HANDS_FREE, value).apply()
+        handsFreeOn.value = value
+    }
+
+    private val speechRateOn = MutableStateFlow(prefs.getFloat(SPEECH_RATE, 1f).coerceIn(MIN_SPEECH_RATE, MAX_SPEECH_RATE))
+    /** How fast Muse's replies are read aloud (1 = the phone's normal speed). */
+    val speechRate: StateFlow<Float> = speechRateOn.asStateFlow()
+
+    fun setSpeechRate(value: Float) {
+        val rate = value.coerceIn(MIN_SPEECH_RATE, MAX_SPEECH_RATE)
+        prefs.edit().putFloat(SPEECH_RATE, rate).apply()
+        speechRateOn.value = rate
+    }
+
     private companion object {
         const val CAPTIONS = "captions"
         const val AVATAR = "avatar_style"
@@ -115,5 +150,12 @@ class AppPrefs(context: Context) {
         const val BLOCKED = "blocked_packages"
         const val AGREED = "disclosure_agreed"
         const val SHOULD_RUN = "should_run"
+        const val WAKE = "wake_enabled"
+        const val WAKE_PHRASE = "wake_phrase"
+        const val DEFAULT_WAKE_PHRASE = "hey muse"
+        const val HANDS_FREE = "hands_free"
+        const val SPEECH_RATE = "speech_rate"
+        const val MIN_SPEECH_RATE = 0.5f
+        const val MAX_SPEECH_RATE = 2f
     }
 }

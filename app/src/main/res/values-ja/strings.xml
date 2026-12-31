@@ -218,4 +218,12 @@
     <string name="details_avatar_nix">Nix</string>
     <string name="details_avatar_pixel">ピクセル</string>
     <string name="details_avatar_robot">ロボット</string>
+    <string name="details_voice">音声</string>
+    <string name="details_wake_word">ウェイクワード</string>
+    <string name="details_wake_word_body">フレーズを話すだけでタップせずに話しかけられます。端末の音声認識を使います。</string>
+    <string name="details_wake_phrase">ウェイクフレーズ</string>
+    <string name="details_hands_free">ハンズフリー会話</string>
+    <string name="details_hands_free_body">答えのあとも、静かになるまで続けて聞きます。</string>
+    <string name="details_speech_rate">読み上げの速さ</string>
+    <string name="details_voice_note">ウェイクワードとハンズフリーは会話の間もマイクを使うため、電池を多く消費します。</string>
 </resources>

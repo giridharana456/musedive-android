@@ -133,3 +133,11 @@ See [docs/STRUCTURE.md](docs/STRUCTURE.md).
 
 Apache License 2.0 ([LICENSE](LICENSE)). Parts are translated from Meta's Muse Gadget SDK; see [NOTICE](NOTICE)
 and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Fork additions
+
+This fork adds an original voice pack (Details › Voice): a wake phrase ("hey muse") that starts a turn
+without a tap, hands-free follow-up listening after each answer, and reading speed for replies. It also
+ports the design language of shadcn/ui and Radix (hairline cards, switch rows, segmented tabs) onto
+MuseDive's palette, plus a widget, app shortcuts, captions, transcript copy/share, a violet theme and
+selectable avatars (Orb, Robot, Nix, Pixel). See `docs/VOICE-PACK.md`.

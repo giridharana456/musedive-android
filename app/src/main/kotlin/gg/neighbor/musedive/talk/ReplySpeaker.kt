@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /** Speaks Muse's replies with the phone's text-to-speech (Muse answers gadgets in text). */
-class ReplySpeaker(private val context: Context) {
+class ReplySpeaker(private val context: Context, private val rate: () -> Float = { 1f }) {
     private val ready = CompletableDeferred<Boolean>()
     private val pending = AtomicInteger(0)
     private val _speaking = MutableStateFlow(false)
@@ -48,6 +48,7 @@ class ReplySpeaker(private val context: Context) {
         }
         tts.language = if (JAPANESE.containsMatchIn(text)) Locale.JAPANESE else Locale.getDefault()
         tts.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).build())
+        tts.setSpeechRate(rate().coerceIn(0.5f, 2f))
         tts.speak(text, TextToSpeech.QUEUE_ADD, null, "reply-${System.nanoTime()}")
     }
 

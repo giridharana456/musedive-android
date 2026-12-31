@@ -20,6 +20,7 @@ import gg.neighbor.musedive.BuildConfig
 import gg.neighbor.musedive.a11y.AccessibilityPhone
 import gg.neighbor.musedive.a11y.AndroidClock
 import gg.neighbor.musedive.core.command.OwnerPolicy
+import gg.neighbor.musedive.core.cue.TalkPhase
 import gg.neighbor.musedive.core.command.PhoneDispatcher
 import gg.neighbor.musedive.core.link.DefaultNetwork
 import gg.neighbor.musedive.core.link.GadgetConnection
@@ -29,6 +30,7 @@ import gg.neighbor.musedive.cue.Notifications
 import gg.neighbor.musedive.cue.WorkNotifier
 import gg.neighbor.musedive.museDive
 import gg.neighbor.musedive.talk.TalkController
+import gg.neighbor.musedive.talk.WakeListener
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -55,6 +57,7 @@ class MuseLinkService : Service() {
     lateinit var talk: TalkController
         private set
     @Volatile private var connection: GadgetConnection? = null
+    private var wake: WakeListener? = null
     private var linkJob: Job? = null
     private var notificationJob: Job? = null
     private val defaultNetwork = DefaultNetwork()
@@ -79,7 +82,23 @@ class MuseLinkService : Service() {
             listener = work,
             trace = app.status.trace,
         )
-        talk = TalkController(this, scope, { connection?.session }, { connection?.record?.nodeId }, work::replied)
+        talk = TalkController(
+            this, scope, { connection?.session }, { connection?.record?.nodeId }, work::replied,
+            speechRate = { app.prefs.speechRate.value },
+            handsFree = { app.prefs.handsFree.value && micReady.value && app.prefs.agreed.value && !app.prefs.policy.value.paused },
+        )
+        wake = WakeListener(this, { app.prefs.wakePhrase }, {
+            if (app.status.talk.value == TalkPhase.IDLE) talk.press()
+        })
+        // Wake word: only while the owner turned it on, the link is ready, the microphone is held and no turn
+        // or reply is using the audio — speech recognition and the recorder cannot share the microphone.
+        scope.launch {
+            val allowed = combine(app.prefs.policy, app.prefs.agreed) { policy, agreed -> !policy.paused && agreed }
+            val calm = combine(app.status.talk, app.status.speaking) { phase, speaking -> phase == TalkPhase.IDLE && !speaking }
+            combine(app.prefs.wakeEnabled, allowed, app.status.link, micReady, calm) { on, ok, link, mic, quiet ->
+                on && ok && link === AppStatus.Link.Ready && mic && quiet
+            }.distinctUntilChanged().collect { on -> wake?.setListening(on) }
+        }
         getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
         // However the owner pauses (the Home switch, the notification, withdrawing consent), what runs stops at once.
         scope.launch {
@@ -128,6 +147,7 @@ class MuseLinkService : Service() {
         running.value = false
         micReady.value = false
         runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network) }
+        wake?.close()
         talk.shutdown()
         dispatcher.stopAll()
         scope.cancel()

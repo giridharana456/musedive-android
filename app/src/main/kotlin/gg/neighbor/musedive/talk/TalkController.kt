@@ -35,10 +35,12 @@ class TalkController(
     private val session: () -> GadgetSession?,
     private val nodeId: () -> String?,
     private val onReply: (String) -> Unit,
+    private val speechRate: () -> Float = { 1f },
+    private val handsFree: () -> Boolean = { false },
 ) {
     private val status = context.museDive.status
     private val recorder = VoiceRecorder(context)
-    private val speaker = ReplySpeaker(context)
+    private val speaker = ReplySpeaker(context, speechRate)
     private val audio = context.getSystemService(AudioManager::class.java)
     private val listenFocus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
         .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).build())
@@ -79,31 +81,52 @@ class TalkController(
         turn?.cancel()
         val id = turns.incrementAndGet()
         turn = scope.launch {
+            var answered = false
             try {
-                runTurn(id)
+                answered = runTurn(id)
             } finally {
                 audio.abandonAudioFocusRequest(listenFocus)
                 if (turns.get() == id) status.talk.value = TalkPhase.IDLE
             }
+            // Hands-free: after an answer, listen again without a press. A quiet room ends the conversation.
+            if (answered && handsFree() && turns.get() == id) {
+                delay(FOLLOW_UP_MS)
+                if (turns.get() == id && handsFree()) startTurn()
+            }
         }
     }
 
-    private suspend fun runTurn(id: Int) {
+    private suspend fun runTurn(id: Int): Boolean {
         status.talk.value = TalkPhase.PREPARING
-        if (!recorder.permitted()) return tell(R.string.talk_no_mic)
+        if (!recorder.permitted()) {
+            tell(R.string.talk_no_mic)
+            return false
+        }
         val live = withTimeoutOrNull(CONNECT_WAIT_MS) {
             while (session()?.isRegistered != true) delay(POLL_MS)
             session()
         }
         val node = nodeId()
-        if (live == null || node == null) return tell(R.string.talk_not_connected)
-        val chat = context.museDive.prefs.voiceChat() ?: return tell(R.string.talk_failed)
+        if (live == null || node == null) {
+            tell(R.string.talk_not_connected)
+            return false
+        }
+        val chat = context.museDive.prefs.voiceChat() ?: run {
+            tell(R.string.talk_failed)
+            return false
+        }
         audio.requestAudioFocus(listenFocus)
         Tones.listen()
         status.talk.value = TalkPhase.LISTENING
-        val note = recorder.record() ?: return tell(R.string.talk_no_mic)
+        val note = recorder.record() ?: run {
+            tell(R.string.talk_no_mic)
+            return false
+        }
         audio.abandonAudioFocusRequest(listenFocus)
-        if (!note.heardSpeech) return tell(R.string.talk_nothing_heard)
+        if (!note.heardSpeech) {
+            tell(R.string.talk_nothing_heard)
+            return false
+        }
         status.talk.value = TalkPhase.SENDING
         status.heard.value = ""
         val outcome = VoiceTurn(
@@ -122,10 +145,14 @@ class TalkController(
                 scope.launch { speaker.speak(text) }
             },
         ).run(chat, node, note.pcm)
-        if (outcome is VoiceTurn.Outcome.Failed) tell(R.string.talk_failed)
+        if (outcome is VoiceTurn.Outcome.Failed) {
+            tell(R.string.talk_failed)
+            return false
+        }
         // Let the last reply be heard to the end before the turn is over.
         delay(SPEECH_START_MS)
         speaker.speaking.first { !it }
+        return true
     }
 
     private fun tell(message: Int) {
@@ -138,5 +165,7 @@ class TalkController(
         const val POLL_MS = 200L
         /** Text-to-speech takes a moment to report that it started speaking. */
         const val SPEECH_START_MS = 500L
+        /** A breath between Muse's answer and the next listen in hands-free mode. */
+        const val FOLLOW_UP_MS = 350L
     }
 }

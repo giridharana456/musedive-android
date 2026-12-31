@@ -5,6 +5,7 @@ package gg.neighbor.musedive.ui.theme
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -48,10 +49,12 @@ fun Lamp(color: Color, lit: Boolean = true, modifier: Modifier = Modifier, size:
 /** A panel on the body: a lighter plate with rounded corners holding one group of controls. */
 @Composable
 fun Module(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val palette = LocalPalette.current
     Column(
         modifier
             .fillMaxWidth()
-            .background(LocalPalette.current.surface, ContinuousShape(Radius.module))
+            .background(palette.surface, ContinuousShape(Radius.module))
+            .border(Shadcn.border, palette.hairline, ContinuousShape(Radius.module))
             .padding(Space.l),
         verticalArrangement = Arrangement.spacedBy(Space.s),
         content = content,

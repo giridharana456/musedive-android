@@ -218,4 +218,12 @@
     <string name="details_avatar_nix">Nix</string>
     <string name="details_avatar_pixel">Pixel</string>
     <string name="details_avatar_robot">Robot</string>
+    <string name="details_voice">Voice</string>
+    <string name="details_wake_word">Wake word</string>
+    <string name="details_wake_word_body">Say the phrase to talk without tapping. Uses the phone\'s speech recognition.</string>
+    <string name="details_wake_phrase">Wake phrase</string>
+    <string name="details_hands_free">Hands-free chat</string>
+    <string name="details_hands_free_body">Keep listening after each answer until you go quiet.</string>
+    <string name="details_speech_rate">Voice speed</string>
+    <string name="details_voice_note">Wake word and hands-free use the microphone between turns, so the battery drains faster.</string>
 </resources>
